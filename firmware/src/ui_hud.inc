@@ -459,6 +459,9 @@ ui_dial_to_mode:
 ui_hud_event:
  mov d0,d2
  mov a0,a2
+ mov (FS_ON),d0                      /* INFO/OK still belong to the visible stock UI before arming */
+ cmp 1,d0
+ bne ui_ev_pass
  mov (MF_CFG_THEME),d0
  cmp 0,d0
  beq ui_ev_pass
@@ -1089,6 +1092,8 @@ ui_hgp_leave:
  mov (HUD_ACTIVE_MODE),d0
  mov (FB_OSD_CHANNEL),d1
  or d1,d0
+ mov (RIM_CH),d1                     /* stock may already own DMA while our canvas still needs release */
+ or d1,d0
  cmp 0,d0
  beq ui_hgp_done
  clr d0
@@ -1128,6 +1133,9 @@ ui_hud_tick:
  mov (HUD_BUSY),d1
  cmp 0,d1
  bne ui_ht_busy_skip
+ mov (FB_PAGES),d1                   /* fb_retire_pages may have won the lock */
+ cmp 0,d1
+ beq ui_ht_busy_skip
  mov 1,d1
  mov d1,(HUD_BUSY)
  mov d2,d0
@@ -1312,6 +1320,17 @@ ui_ht_painted:
  mov d2,(HUD_PAINTED_KEY)
 
 ui_ht_bind:
+ /* A GUI change during painting invalidates the old HUD's right to bind. */
+ call sdk_surface_priority,[],0
+ cmp 2,d0
+ bne ui_ht_unlock
+ mov (FB_SLOT),d0
+ cmp 0,d0
+ bne ui_ht_unlock
+ call sdk_vsc_active_ch,[],0
+ mov (4,sp),d1
+ cmp d1,d0
+ bne ui_ht_unlock
  mov (4,sp),d0
  mov d0,(HUD_PAINTED_CH)             /* publish exact channel tag BEFORE fb_osd_hide binds OSD1! */
  mov (MF_CFG_THEME),d0
@@ -1323,14 +1342,14 @@ ui_ht_bind:
  mov (RIM_CH),d0
  mov (4,sp),d1
  cmp d1,d0
- beq 88f
+ beq ui_ht_unlock
  clr d0
  mov d0,(HUD_ACTIVE_MODE)
  mov d0,(HUD_PAINTED_CH)
  mov d0,(HUD_PAINTED_KEY)
  mov d0,(HUD_BASE_ID)
  call fb_osd_restore,[d2,d3],12
-88:
+ui_ht_unlock:
  clr d0
  mov d0,(HUD_BUSY)
  ret [d2,d3,a2,a3],36
@@ -1351,6 +1370,12 @@ ui_ht_fb_stock:
  cmp 0xfb00,d0
  beq 95f
  call fb_rim_unpack,[d2,d3,a2,a3],20
+ call sdk_surface_priority,[],0
+ cmp 2,d0
+ bne ui_ht_unlock
+ mov (FB_SLOT),d0
+ cmp 0,d0
+ beq ui_ht_unlock
  mov 0xfb00,d0
  mov d0,(HUD_BASE_ID)
  mov 2,d0                            /* Rear TFT (ch=2): immediately bind FB_RIM & upload theme Film Box rim palette! */
@@ -1616,6 +1641,7 @@ hud_fill_box:
  *   2px-thick integer Bresenham line for Galvanometer & OM-1 Match-Needle!
  *   a0 = rim_base, d0 = (y0 << 16) | x0, d1 = (y1 << 16) | x1, a1 = color_idx */
 hud_draw_line:
+ add -12,sp                          /* locals through +40, keep the four saved registers above them */
  mov a0,(4,sp)
  mov a1,(8,sp)
  mov d0,d2
@@ -1712,6 +1738,7 @@ hud_dl_loop:
  bra hud_dl_loop
 
 hud_dl_done:
+ add 12,sp
  ret [d2,d3,a2,a3],48
 
 /* ----------------------------------------------------------------------------
@@ -1749,6 +1776,7 @@ hud_font_resolve:
  ret [],0
 
 hud_draw_str:
+ add -12,sp                          /* locals through +56, keep the four saved registers above them */
  mov a0,(4,sp)                       /* rim_base */
  mov a1,(8,sp)                       /* str */
  mov d0,d2
@@ -1920,6 +1948,7 @@ hud_ds_adv:
 
 hud_ds_done:
  mov (12,sp),d0                      /* return ending X in d0! */
+ add 12,sp
  ret [d2,d3,a2,a3],64
 
 /* hud_blit_1bit: `call hud_blit_1bit,[d2,d3,a2,a3],28`

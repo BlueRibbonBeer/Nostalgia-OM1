@@ -137,6 +137,17 @@ fb_event:
  mov (4,sp),a0
  jmp fb_key_open
 102:
+ .ifdef OM3_A53_BENCH
+ /* While the box owns INFO, keep both edges out of the normal HUD cycle. */
+ cmp 0x100002e,d2
+ beq fb_date_toggle
+ cmp 0x100002f,d2
+ bne 103f
+ clr d0
+ mov d0,(FB_DATE_HELD)
+ jmp fb_take
+103:
+ .endif
  /* Opening-key repeats are already consumed by FB_RELEASE above. */
  mov d2,d1
  add -0x100000a,d1
@@ -226,6 +237,12 @@ fb_steps:
  jmp fb_gui_clock
 .section .fb_runtime,"ax"
 fb_gui_clock:
+ /* A mounted card and the first shooting GUI message do not mean the display
+  * pipeline is ready. Leave FS_ON to fs_arm (shutter) or an explicit overlay.
+  * In particular, don't load settings or start DISPLAY from this timer. */
+ mov (SEC_READY),d1
+ and 32,d1
+ beq 21f
  cmp 1,d0
  bne 2f
  /* Auto-start background SD worker lg_wk once full boot + card are ready (for boot-time
@@ -249,37 +266,6 @@ fb_gui_clock:
 1001:
  call lg_mkw,[d2,d3,a2,a3],32
 100:
- /* Once full camera boot + card + live view are settled, auto-arm custom HUD so user sees their
-  * chosen UI immediately after boot without needing an extra half-press first (zero start-up work!). */
- mov (FS_ON),d0
- cmp 0,d0
- bne 1002f
- mov (SECBITS),d0
- and 0x3ff,d0
- cmp 0x3ff,d0
- bne 1002f
- mov (SEC_READY),d0
- and 35,d0                           /* bits 0,1 (mm ready) + bit 5 (ext13 ready) */
- cmp 35,d0
- bne 1002f
- movhu (LG_GUI),d0
- cmp 0x0801,d0
- bne 1002f
- movbu (UI_PSW),d0
- cmp 2,d0
- bne 1002f
- mov (MS_A),d0
- cmp 61440,d0
- beq 1003f
- mov (MS_B),d0
- cmp 61440,d0
- beq 1003f
- mov (MS_C),d0
- cmp 61440,d0
- bne 1002f
-1003:
- call fs_arm_ready,[d2,d3,a2,a3],24
-1002:
  .ifdef OM3_A53_BENCH
  mov (A53_PROG),d0
  mov (a53_armed+0x40000000),d1
@@ -344,10 +330,6 @@ fb_gui_clock:
 2:
  /* Instant 0ms dispatch for M11 Super Control Panel touchscreen taps (cold-boot safe!) */
  mov (UI_MAT_TOUCH_CMD),d1
- cmp 0,d1
- beq 21f
- mov (SEC_READY),d1
- and 32,d1
  cmp 0,d1
  beq 21f
  call ui_hud_gui_poll,[d2,d3,a2,a3],28
@@ -744,6 +726,43 @@ fb_pass:
  clr d0
  ret [d2,d3,a2,a3],28
 
+ .ifdef OM3_A53_BENCH
+ /* Additional bits in the private page cache (never in FB_PAINTED).
+  * d0 = slot -> 0 unavailable, 1 off, 2 on. Match the rainbow mark. */
+ .set FB_DATE_SHIFT,10
+fb_date_state:
+ add -1,d0
+ cmp NF,d0
+ bcc 1f
+ mov PH_HAS_PHF,a0
+ movbu (d0,a0),d0
+ cmp 1,d0
+ bne 1f
+ mov (MF_CFG_DATE),d0
+ inc d0
+ ret [],0
+1:
+ clr d0
+ ret [],0
+fb_date_toggle:
+ mov (FB_DATE_HELD),d1
+ cmp 0,d1
+ bne fb_take
+ mov 1,d1
+ mov d1,(FB_DATE_HELD)
+ call fb_date_state,[],0
+ cmp 0,d0
+ beq fb_take
+ and 1,d0                          /* 1 (off) -> enable, 2 (on) -> disable */
+ mov d0,(mf_ram + 88)
+ mov d0,(MF_CFG_DATE)
+ call mf_wr,[d2,d3,a2,a3],20
+ jmp fb_take
+ .balign 4
+fb_date_held: .long 0
+ .set FB_DATE_HELD,fb_date_held+0x40000000
+ .endif
+
 /* d0 = one-based position before first candidate, d2 = +/-1.
  * Check at most a full lap, including wrap and the all-hidden case. */
 fb_find:
@@ -802,6 +821,9 @@ fb_close:
  clr d0
  mov d0,(FB_OK_START)
  mov d0,(FB_SLOT)
+ .ifdef OM3_A53_BENCH
+ mov d0,(FB_DATE_HELD)
+ .endif
  mov d0,(FB_OPEN_GUI)
  mov d0,(FB_PREV_TIME)
  mov d0,(FB_PAINTED)
@@ -1006,6 +1028,7 @@ fb_panel_done:
  /* The fixed aperture is the original 01 film gate. The neighbors, their
   * names and their square ends move on one curve through its perforations. */
  mov (8,sp),d0
+ and 0x3ff,d0                      /* exclude the date hint from the lane phase */
  lsr 6,d0
  mov 70,d1
  mulu d1,d0
@@ -1401,11 +1424,35 @@ fb_footer:
  mov fb_hint_off,a0
 4:
  mov (4,sp),a1
+ .ifdef OM3_A53_BENCH
+ add 532*FB_PITCH+32,a1
+ .else
  add 542*FB_PITCH+32,a1
+ .endif
  mov 30,d0
  mov 224,d1
  mov 30,d3
  call fb_stamp_height,[d2,d3,a2,a3],28
+ .ifdef OM3_A53_BENCH
+ mov (8,sp),d0
+ lsr FB_DATE_SHIFT,d0
+ mov fb_date_na,a0
+ mov 148,d1
+ cmp 0,d0
+ beq 5f
+ mov fb_date_off,a0
+ mov 224,d1
+ cmp 1,d0
+ beq 5f
+ mov fb_date_on,a0
+ mov 0x1be,d1                       /* bit 8 selects amber, luma 190 */
+5:
+ mov (4,sp),a1
+ add 560*FB_PITCH+32,a1
+ mov 30,d0
+ mov 30,d3
+ call fb_stamp_height,[d2,d3,a2,a3],28
+ .endif
  ret [d2,d3,a2,a3],40
 
 /* Twelve rows of one-bit wrapper ink; d0 is the row width in bytes. */
@@ -1489,6 +1536,23 @@ fb_stamp_row:
  inc a0
  cmp 0,d1
  beq 4f
+ .ifdef OM3_A53_BENCH
+ /* YC422 shares Cb/Cr between two pixels. Tint only pairs with ink. */
+ btst 256,d0
+ beq 5f
+ .irp pair,0,1,2,3
+ .set fb_pair_mask,0xc0 >> (2*\pair)
+ btst fb_pair_mask,d1
+ beq 6f
+ mov 48,d0
+ movbu d0,(4*\pair+1,a1)
+ mov 175,d0
+ movbu d0,(4*\pair+3,a1)
+6:
+ .endr
+ mov 0x1be,d0
+5:
+ .endif
  .irp bit,0,1,2,3,4,5,6,7
  .set fb_hint_mask,128 >> \bit
  btst fb_hint_mask,d1
@@ -2208,6 +2272,8 @@ fb_retire_pages:
  cmp 0,d0
  beq 1f
  mov (FS_BUSY),d0
+ mov (HUD_BUSY),d1
+ or d1,d0
  cmp 0,d0
  bne 1f
  /* Stock can disable DMA ahead of fb_close restoring the descriptor. */

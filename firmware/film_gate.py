@@ -339,7 +339,7 @@ def gate_surround():
             return 40 <= x < 264
         if 4 <= y < 48:
             return 168 <= x < 264
-        return 12 <= x < 264 and (476 <= y < 514 or 540 <= y < 576)
+        return 12 <= x < 264 and (476 <= y < 514 or 532 <= y < 590)
 
     marked = (((wl, wf, ws), (i // 160, not warm_region(2 * (i % 160), i // 160)))
               for i, (wl, wf, ws) in enumerate(zip(pairs_l, pairs_f, pairs_s)))

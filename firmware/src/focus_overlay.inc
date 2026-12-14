@@ -31,6 +31,8 @@ overlay_native:
  cmp d0,d1
  bne ov_bad
  mov (0x60,a3),d1
+ cmp 0,d1
+ beq ov_forget                    /* stopped panel: drop our claim without touching its descriptor */
  and 0x10,d1
  bne ov_check_spos
  mov (0x394,a3),d1
@@ -124,6 +126,8 @@ ov_idle:
  cmp 0,a1
  beq ov_ok
  mov (0x60,a3),d1
+ cmp 0,d1
+ beq ov_bad                       /* never start a stopped panel just to publish IMG2 */
  and 0x10,d1
  bne ov_bad
  mov (12,sp),d0
@@ -309,6 +313,7 @@ ov_lost:
  mov 1,d1
  call ov_hold,[d2,d3],8
 2:
+ov_forget:
  mov (4,sp),a0
  mov 0,d0
  mov d0,(a0)

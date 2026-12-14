@@ -4,8 +4,6 @@ name: Nostalgia Release
 on:
   push:
     tags: ['v*', 'fork-v*']
-  release:
-    types: [published]
   workflow_dispatch:
     inputs:
       version:
@@ -76,6 +74,15 @@ jobs:
         env:
           OM3_TOOLCHAIN: ${{ runner.temp }}/binutils/build
         run: bash tools/release-build.sh "$VERSION" "$RUNNER_TEMP/dist"
+      - name: Package the matching offline E-P1 installer
+        run: |
+          npm ci --prefix webapp
+          node webapp/scripts/ep1-kit.mjs "$VERSION" "$RUNNER_TEMP/ep1"
+          cd "$RUNNER_TEMP/ep1"
+          name="Nostalgia-EP1-$VERSION-Alpha"
+          python3 -m zipfile -c "../dist/$name.zip" "$name"
+          cd ../dist
+          sha256sum "$name.zip" >> SHA256SUMS
       - uses: actions/upload-artifact@v6
         with:
           name: fork-patch-kit
@@ -84,7 +91,7 @@ jobs:
 
   publish:
     if: github.event_name == 'push' && github.repository == 'SengokuCola/Nostalgia-OM'
-    needs: build
+    needs: [build, build-looklab]
     runs-on: ubuntu-24.04
     permissions:
       contents: write
@@ -92,6 +99,9 @@ jobs:
       - uses: actions/download-artifact@v7
         with:
           name: fork-patch-kit
+      - uses: actions/download-artifact@v7
+        with:
+          name: looklab-windows-x64
       - uses: actions/checkout@v6
         with:
           path: source
@@ -103,6 +113,8 @@ jobs:
           TAG: ${{ github.ref_name }}
         run: |
           VERSION=${TAG#fork-}
+          mv LookLab-windows-x64.exe "LookLab-$VERSION-Windows-x64.exe"
+          sha256sum "LookLab-$VERSION-Windows-x64.exe" >> SHA256SUMS
           sha256sum -c SHA256SUMS
           if gh release view "$TAG" >/dev/null 2>&1; then
             echo "Release $VERSION already exists."
@@ -114,17 +126,13 @@ jobs:
             found { print }
           ' source/CHANGELOG.md > "$RUNNER_TEMP/notes.md"
           grep -q '[^[:space:]]' "$RUNNER_TEMP/notes.md"
-          gh release create "$TAG" "nostalgia-$VERSION.zip" SHA256SUMS \
-            --verify-tag --prerelease --title "Nostalgia-OM $VERSION" \
+          gh release create "$TAG" "Nostalgia-OM3-$VERSION.zip" "Nostalgia-EP1-$VERSION-Alpha.zip" "LookLab-$VERSION-Windows-x64.exe" SHA256SUMS \
+            --verify-tag --prerelease --title "Nostalgia-OM $VERSION · OM-3 Beta / E-P1 Alpha" \
             --notes-file "$RUNNER_TEMP/notes.md"
 
   build-looklab:
     name: Build LookLab (Windows x64 portable exe)
-    needs: publish
-    # GitHub does not dispatch release events for releases created with GITHUB_TOKEN.
-    if: >-
-      ${{ !cancelled() && github.repository == 'SengokuCola/Nostalgia-OM' &&
-          (github.event_name == 'release' || needs.publish.result == 'success') }}
+    if: github.event_name == 'push' && github.repository == 'SengokuCola/Nostalgia-OM'
     runs-on: windows-2022
     timeout-minutes: 40
     defaults:
@@ -160,27 +168,3 @@ jobs:
           path: ${{ runner.temp }}/looklab-assets/
           if-no-files-found: error
           compression-level: 0
-
-  attach-looklab:
-    name: Attach LookLab executable to the release
-    needs: build-looklab
-    runs-on: ubuntu-24.04
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/download-artifact@v7
-        with:
-          name: looklab-windows-x64
-          path: looklab-assets
-      - name: Upload LookLab Windows executable
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-          TAG: ${{ github.ref_name }}
-        run: |
-          existing=$(gh release view --json assets --jq '.assets[].name' -- "$TAG")
-          for asset in looklab-assets/*.exe; do
-            if ! grep -Fxq -- "${asset##*/}" <<< "$existing"; then
-              gh release upload -- "$TAG" "$asset"
-            fi
-          done

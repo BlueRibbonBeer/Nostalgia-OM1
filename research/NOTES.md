@@ -8882,3 +8882,22 @@ screen gets 3200 K A3 M2 at the half-press that takes the set; FILM 15 Shade G3;
   "v0.40.2"; E1479999.BIN da59432c…4d7b (`patch.py --release v0.40.2` byte for byte); the shorter name moves the code
   after `lg_ver` in ext13 by 24 bytes, nothing else. LookLab's grain preview: colour planes at full height with the g6
   taps, Cr sigma 9 (vitest 76 pass).
+
+## OM-3 photo startup and first menu frame (2026-12-13, emulator only)
+
+- A user reported a black screen on photo startup on Nostalgia-OM v0.7.0 and v0.7.1, including without
+  a lens. Switching to movie and back restored live view but left the menu incomplete. The next cold boot
+  failed again. The user reported normal operation with Caduceus v0.40.3. The physical hang is unconfirmed here.
+- A v0.7.1 build with the release flags reached `fs_arm_ready` from `fb_gui_clock` before any shutter
+  event. This also happens with theme 0. The timer no longer arms DISPLAY. The normal entry is the first
+  card-ready shutter event. Explicitly opening the film box can still arm it temporarily.
+- DisplayLab reproduced an inactive panel callback reaching the sampling path, stale OSD ownership
+  intercepting a stock menu commit, and invalid callee-saved registers after drawing a glyph or line.
+  The new checks in `tools/test/display_startup.mjs` exercise these paths and the darkroom RecView exception.
+- Passing the first MENU commit through was insufficient. With a saved shooting mask of 0x0f, the
+  stock commit set DMAEN to 0x04, then a delayed GUI poll changed it to 0x0f. The address was already
+  correct. A stock DMA takeover now clears `FB_OSD_CHANNEL` immediately. `RIM_CH` tracks any remaining
+  cleanup independently, so an already disabled OSD1 stays off. The test runs the complete menu commit
+  and GUI poll in both orders, plus a DMA-only handoff with OSD1 disabled.
+- Camera follow-up should cover cold boots on the rear screen and EVF, first half-press, and switching
+  photo → movie → photo before opening MENU. Check both standard colours and a saved custom theme.

@@ -75,6 +75,8 @@ The gate and the digest have unit tests that need no firmware:
 | Test | Checks |
 |---|---|
 | `boot-smoke` | One boot with a half-press: the card files match the build, and the films load from the card |
+| `display-waits-for-shutter` | Idle photo boot with a mounted card keeps `FS_ON` and `FS_CHECKED` clear. Both become 1 after the first half-press. |
+| `display-startup-and-handoff` | Exercise the GUI timer, stale panel callbacks, stopped overlay release, stock movie commits and both HUD themes. Check the menu address and plane mask with GUI cleanup before and after the first menu frame, including a disabled OSD1. |
 | `films-from-camera-memory` | Two boots: the second takes the films from camera memory, not the card |
 | `film-kept-with-half-press-after-pick` | A film picked and then half-pressed is still picked after a power-off |
 | `film-kept-with-no-half-press-after-pick` | A film picked with no half-press after it is still picked after a power-off |
@@ -384,6 +386,7 @@ emulator test as proposed here would have failed. "Maybe" means it depends on a 
 
 | Where | Symptom | Catchable | Test that would catch it |
 |---|---|---|---|
+| Nostalgia-OM v0.7.0–v0.7.1 | Reported black screen at photo startup and incomplete menu after switching to movie mode and back | No for the physical hang | `display-waits-for-shutter` and `display-startup-and-handoff` reproduce the premature activation and unsafe display paths. Cold starts and real panel transitions still require a camera. |
 | v0.29.5, #53 | Video live view freezes at the first half-press after a photo session | Yes, the code path | `video-boot-after-photo-boot` |
 | v0.29.5, #54 | A live dial turn between M and a custom mode gives COLOR profiles "*" | Yes, with the in-between state poked in | `live-dial-turn-waits-for-the-mode-code` |
 | DS1, #54 | After a live turn to C1 and back, M shows COLOR 1 instead of its own picture mode | No | None, the camera's own picture-mode write at a turn |

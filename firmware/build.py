@@ -1,6 +1,12 @@
 #!/usr/bin/env python3
 # Modified by SengokuCola for the Caduceus for OM-3 fork.
-"""Developer build of the OM-3 colour editor firmware (needs an MN10300 binutils build) from the official OM-3 1.1
+"""Developer builds for the OM-3 (E147, default) and E-P1 (E068).
+
+E-P1: build.py --model E068 --stock BODY_2.6.bin --toolchain BINUTILS_BUILD_DIR --out NEW_DIR
+      With --v26-recipe FILE.json, supply stock E-P1 1.4 instead. Requires Node.js 24+.
+      Outputs E068-development.bin and build.json. The OM-3 options below do not apply.
+
+Developer build of the OM-3 colour editor firmware (needs an MN10300 binutils build) from the official OM-3 1.1
 firmware file, plus a neutral BUNDLES.BIN. Users don't need this: patch.py applies the prebuilt patch.
 
 v0.20 also: the white Frame layers in component 2 (frames.py), the Extras code block (src/xblock.s, linked twice to
@@ -415,7 +421,7 @@ def build(defaults, testfile, out, *, version=None, without_sunlit=False, highli
     fwp, fwi, boxes, dw = mkicons.sp_parts()     # the quick menu's "FILM n" (fl_sp draws it)
     assert fwp.shape[0] == mkicons.SPH == 48 and boxes[0].shape[1] % 2 == 0
     # v0.27 debug log: the build's name (firmware/VERSION, one line), written into CADLOG.TXT
-    ver = (version or (HERE / 'VERSION').read_text().strip()).replace('"', "'")
+    ver = (version or default_version()).replace('"', "'")
     assert ver.isprintable() and len(ver) < 60
     (out / 'lgver.inc').write_text(f'lg_ver:\n .asciz "{ver}"\n')
     # fwver 1: the version's short name (VERSION's first word) for the camera's Firmware Version screen (fwver.s)
@@ -572,6 +578,16 @@ def build(defaults, testfile, out, *, version=None, without_sunlit=False, highli
         ('fb_surround_palette_film', surround_palette_film),
         ('fb_rim_palette_film', frame_palette_film),
     ]
+    if a53_bench:
+        for state, word in (('na', ''), ('off', '关'), ('on', '开')):
+            bits = Image.new('1', (240, 30))
+            pen = ImageDraw.Draw(bits)
+            if word:
+                pen.ellipse((1, 9, 9, 17), fill=int(word == '开'), outline=1)
+            pen.text((17, 6), '日期后背' + word, font=hint_face, fill=1, anchor='lt')
+            pen.text((238, 6), '按 INFO 切换' if word else '仅限物理卷',
+                     font=hint_face, fill=1, anchor='rt')
+            meta_assets.append(('fb_date_' + state, bits.tobytes()))
     scp = Image.new('1',(58,30))
     ImageDraw.Draw(scp).text((1,1), '胶卷', font=ImageFont.truetype(zh_cn.FONT,27,index=2), fill=1, anchor='lt')
     scp = bytes(10 if ink else 0 for ink in scp.getdata())
@@ -1343,7 +1359,8 @@ def build(defaults, testfile, out, *, version=None, without_sunlit=False, highli
     assert all(u.status != 'OVERFLOW' for u in budget_rep.usages), budget_rep.format_table()
     nm = subprocess.run([P.TC / 'binutils/nm-new', out / 'p.elf'], capture_output=True, text=True).stdout
     syms = {l.split()[2]: int(l.split()[0], 16) for l in nm.splitlines() if len(l.split()) == 3}
-    rep = dict(source_sha256=source_digest(ROOT), package_sha256=hashlib.sha256(pkg).hexdigest(), main_sha256=hashlib.sha256(bytes(m)).hexdigest(),
+    rep = dict(model='E147', version=ver,
+               source_sha256=source_digest(ROOT), package_sha256=hashlib.sha256(pkg).hexdigest(), main_sha256=hashlib.sha256(bytes(m)).hexdigest(),
                main_bytes_changed=sum(x != y for x, y in zip(m, mc['dec'])),
                ext1=dict(addr=hex(EXT1[0]), bytes=len(blobs['.ext1'])), ext4=dict(addr=hex(EXT4[0]), bytes=len(blobs['.ext4'])), ext10=dict(addr=hex(EXT10[0]), bytes=len(blobs['.ext10'])), ext6=dict(addr=hex(EXT6[0]), bytes=len(blobs['.ext6'])), ext5=dict(addr=hex(EXT5[0]), bytes=len(blobs['.ext5'])), ext3=dict(addr=hex(EXT3[0]), bytes=len(blobs['.ext3'])), ext8=dict(addr=hex(EXT8[0]), bytes=len(blobs['.ext8'])), ext9=dict(addr=hex(EXT9[0]), bytes=len(blobs['.ext9'])),
                bundles_bin_sha256=hashlib.sha256(test).hexdigest(), defaults_sha256=hashlib.sha256(dflt).hexdigest(),
@@ -1460,12 +1477,65 @@ def make_xblock(out, sy, xtag, assembler_flags):
 C1 = {'hue': [5] * 12, 'light': [0] * 12}
 C2 = {'hue': [-5] * 12, 'light': [0] * 12}
 
+
+def default_version():
+    return (HERE / 'VERSION').read_text(encoding='utf-8').splitlines()[0]
+
+
+def verify_ep1(base_file, out, source_sha, version):
+    """Independently verify the Node build with the same OE codec used for E147."""
+    base = base_file.read_bytes()
+    base_sha = '772f95cddabbc1875fbc87313cdcab21aec2bb925c0035cdca3d0bbe8a7e1f1d'
+    if hashlib.sha256(base).hexdigest() != base_sha:
+        raise SystemExit('E068: expected the original BODY 2.6 base')
+    package = (out / 'E068-development.bin').read_bytes()
+    report = json.loads((out / 'build.json').read_text(encoding='utf-8'))
+    digest = hashlib.sha256(package).hexdigest()
+    if (report.get('model') != 'E068' or report.get('version') != version or report.get('baseHash') != base_sha
+            or report.get('source_sha256') != source_sha or report.get('package_sha256') != digest):
+        raise SystemExit('E068: build.json does not match the base, sources and package')
+    if digest == base_sha:
+        raise SystemExit('E068: development package is unchanged')
+    original = parse(base, model='E068')
+    result = parse(package, model='E068')
+    for i, (before, after) in enumerate(zip(original, result)):
+        if before['hdr'] != after['hdr'] or not before['checksum_ok'] or not after['checksum_ok']:
+            raise SystemExit(f'E068: header or checksum mismatch in component {i}')
+        if encode(after['dec']) != after['enc']:
+            raise SystemExit(f'E068: component {i} failed re-encoding')
+    if base[original[-1]['offset']:] != package[result[-1]['offset']:]:
+        raise SystemExit('E068: OM component changed')
+
+
+def build_ep1(args):
+    out = Path(args.out)
+    if out.exists():
+        raise SystemExit(f'E068: --out must be a new directory: {out}')
+    source_sha = source_digest(ROOT, 'E068')
+    version = args.version or default_version()
+    cmd = ['node', HERE / 'ep1.mjs', '--stock', args.stock, '--toolchain', args.toolchain,
+           '--out', out, '--version', version, '--source-sha256', source_sha]
+    if args.v26_recipe:
+        cmd.extend(['--v26-recipe', args.v26_recipe])
+    try:
+        subprocess.run(cmd, check=True)
+    except FileNotFoundError:
+        raise SystemExit('E068: install Node.js 24+ and add node to PATH')
+    except subprocess.CalledProcessError as error:
+        raise SystemExit(error.returncode)
+    if not (out / 'build.json').is_file():
+        raise SystemExit('E068: no build report produced. Check that node on PATH is version 24+.')
+    verify_ep1(out / 'base-2.6.bin' if args.v26_recipe else Path(args.stock), out, source_sha, version)
+
+
 if __name__ == '__main__':
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('--stock', required=True, help='official OM-3 1.1 firmware file (OLY_E_147_1100_0000_0000_3.BIN)')
+    ap.add_argument('--model', type=str.upper, choices=('E147', 'OM3', 'E068', 'EP1'), default='E147')
+    ap.add_argument('--stock', required=True, help='official OM-3 1.1, E-P1 BODY 2.6, or E-P1 1.4 with --v26-recipe')
     ap.add_argument('--toolchain', required=True, help='binutils build directory for mn10300-elf')
     ap.add_argument('--out', required=True, help='new output directory')
     ap.add_argument('--version', help='override the firmware version string for the build')
+    ap.add_argument('--v26-recipe', help='rebuild the E-P1 BODY 2.6 base from stock 1.4 and this JSON recipe')
     ap.add_argument('--highlight-trial', action='store_true', help='enable the opt-in HILAT.TXT still highlight trial')
     ap.add_argument('--develop-trace', action='store_true', help='sample still development tables and EXIF mode while DEBUG.TXT is enabled')
     ap.add_argument('--is-timing', action='store_true', help='log passive IBIS metadata and normal still exposure notifications with DEBUG.TXT')
@@ -1493,6 +1563,15 @@ if __name__ == '__main__':
     ap.add_argument('--without-center-shift', action='store_true', help='build without the integrated CMOS center-shift mosaic feature')
     ap.add_argument('--a53-bench', action='store_true', help='include opt-in Cortex-A53 + MN10300 compute benchmark probe (C:\\OM3MOD\\A53TEST.TXT)')
     a = ap.parse_args()
+    if a.model in ('E068', 'EP1'):
+        common = {'model', 'stock', 'toolchain', 'out', 'version', 'v26_recipe'}
+        incompatible = ['--' + k.replace('_', '-') for k, v in vars(a).items() if k not in common and v]
+        if incompatible:
+            ap.error('OM-3 options cannot be used for E068: ' + ', '.join(incompatible))
+        build_ep1(a)
+        sys.exit(0)
+    if a.v26_recipe is not None:
+        ap.error('--v26-recipe requires --model E068')
     other_tripod = any((a.is_retain_stage, a.is_active_range, a.is_endpoints, a.is_mosaic_test,
                         a.is_travel_test, a.is_travel_diagnostics, a.is_travel_ack_trace,
                         a.is_staged_travel_test, a.is_single_shot_test))

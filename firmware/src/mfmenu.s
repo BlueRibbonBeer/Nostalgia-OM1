@@ -20,7 +20,7 @@
 
 .section .ext13,"ax"
 
-/* mf_sync: copy mf_ram[12..48] -> uncached MF_CFG_* mirrors + sync UI CLUT theme (leaf, uses d0,d1,a0,a1). */
+/* mf_sync: update uncached MF_CFG_* mirrors + UI CLUT theme (leaf, uses d0,d1,a0,a1). */
 mf_sync:
  mov (mf_ram + 12),d0
  mov d0,(MF_CFG_SPLIT)
@@ -50,6 +50,8 @@ mf_sync:
  mov d0,(MF_CFG_HUD)
  mov (mf_ram + 72),d0
  mov d0,(MF_CFG_FILMEN)
+ mov (mf_ram + 88),d0
+ mov d0,(MF_CFG_DATE)
  mov (FB_LAST),d0
  cmp 0,d0
  bne 11f
@@ -85,7 +87,7 @@ mf_sync:
  ret [],0
 
 /* mf_ld: `call mf_ld,[d2,d3,a2,a3],20`: load 'OM3M' record from M into mf_ram once
- * per power-on (supports seamless v11->v12 migration; missing/bad record -> defaults). */
+ * per power-on. Validate the saved version's exact size and CRC before migration. */
 mf_ld:
  movbu (mf_ok),d0
  cmp 0,d0
@@ -97,47 +99,42 @@ mf_ld:
  cmp MF_MAGIC,d0
  bne 8f
  movhu (4,a3),d0
- movhu (6,a3),d1
+ movhu (6,a3),d2
  cmp MF_VER,d0
  bne 80f
- cmp MF_LEN,d1
+ cmp MF_LEN,d2
  bne 8f
- mov -1,d0
- mov a3,a0
- add 12,a0
- mov MF_LEN - 12,d1
- call sd_crc,[d2,d3],12
- not d0
- mov (8,a3),d1
- cmp d1,d0
- bne 8f
- mov mf_ram,a0
- mov a3,a1
- mov MF_LEN,d1
- call ub_cpy,[],0
- bra 81f
+ bra 82f
 80:
- /* Seamless v11 (72 B) -> v12 (88 B) migration: preserve all 10 existing settings! */
+ cmp 12,d0
+ bne 83f
+ cmp 88,d2
+ bne 8f
+ bra 82f
+83:
  cmp 11,d0
  bne 8f
- cmp 72,d1
+ cmp 72,d2
  bne 8f
+82:
  mov -1,d0
  mov a3,a0
  add 12,a0
- mov 60,d1
+ mov d2,d1
+ add -12,d1
  call sd_crc,[d2,d3],12
  not d0
  mov (8,a3),d1
  cmp d1,d0
  bne 8f
- mov mf_ram,a0
- mov MF_LEN,d1
- call ub_zero,[],0
+ clr d0
+ mov d0,(mf_ram + 88)             /* v11/v12 have no date back. Always migrate with it off. */
  mov mf_ram,a0
  mov a3,a1
- mov 72,d1
+ mov d2,d1
  call ub_cpy,[],0
+ cmp 72,d2
+ bne 81f
  mov 1,d0
  mov d0,(mf_ram + 72)             /* filmen = 1 */
  mov 898,d0
@@ -147,6 +144,12 @@ mf_ld:
  mov 1,d0
  mov d0,(mf_ram + 84)             /* last_slot = 1 */
 81:
+ mov (mf_ram + 88),d0
+ cmp 2,d0
+ bcs 84f
+ clr d0
+ mov d0,(mf_ram + 88)
+84:
  mov (mf_ram + 12),d0
  cmp 2,d0
  bcs 1f
@@ -1343,6 +1346,7 @@ mf_cfg_theme:  .long 0
 mf_cfg_hud:    .long 0
 mf_cfg_filmen: .long 1
 ui_pal_cur:    .long 0
+mf_cfg_date:   .long 0
  .balign 64
  .set MF_CFG_SPLIT,  mf_cfg_split  + 0x40000000
  .set MF_CFG_OFS,    mf_cfg_ofs    + 0x40000000
@@ -1355,6 +1359,7 @@ ui_pal_cur:    .long 0
  .set MF_CFG_THEME,  mf_cfg_theme  + 0x40000000
  .set MF_CFG_HUD,    mf_cfg_hud    + 0x40000000
  .set MF_CFG_FILMEN, mf_cfg_filmen + 0x40000000
+ .set MF_CFG_DATE,   mf_cfg_date   + 0x40000000
  .set UI_PAL_CUR,    ui_pal_cur    + 0x40000000
 
 /* ---- Minimalist Viewfinder / Live View HUD (Rear LCD + EVF) ----

@@ -41,7 +41,7 @@ import {
 } from './physical/types';
 import { renderPhysicalFilmAsync } from './physical/engine';
 import { bankHasPhysical, buildPhysicalCardFiles, buildPhysicalCardFilesAsync, makePhysicalLook } from './physical/physbin';
-import { initInstallerTabs, isTauriRuntime, switchToInstallerTab } from './installer-modal';
+import { isEp1, initInstallerTabs, isTauriRuntime, switchToInstallerTab } from './installer-modal';
 import {
   bindPhysicalLook,
   consumePhysicalRenderRequest,
@@ -2788,7 +2788,7 @@ async function gradeDialog(f: File) {
     }
     renderLook(base, film, splitPv(look), { advice: true, camera: CAM });
     const cv = (d: ImageData, label: string) => { const c = h('canvas', { class: 'film-pv', 'aria-label': label }); c.width = W; c.height = H; c.getContext('2d')!.putImageData(d, 0, 0); return h('figure', {}, c, h('figcaption', {}, label)); };
-    pvs.push(h('div', { class: 'grade-pv' }, cv(graded, `原始 ${kind}`), cv(film, 'OM-3 胶片预览')));
+    pvs.push(h('div', { class: 'grade-pv' }, cv(graded, `原始 ${kind}`), cv(film, isEp1() ? 'E-P1 参考预览' : 'OM-3 胶片预览')));
   } else pvs.push(h('p', { class: 'help' }, '请选择预览照片，对比两种效果。'));
   const words = { close: '匹配度高', fair: '匹配度中等', rough: '仅近似匹配' }[res.quality];
   const more = { close: '机身配方与原调色非常接近。', fair: '整体风格接近，部分颜色有差异。',
@@ -2893,7 +2893,7 @@ async function licensesDialog() {
 }
 
 function om3InstallDialog() {
-  if (isTauriRuntime()) {
+  if (isEp1() || isTauriRuntime()) {
     switchToInstallerTab();
     return;
   }
@@ -2993,26 +2993,27 @@ const cardBank = (): Bank => compactBank(O.bank).map(row => row.map((look) => {
 }));
 const looksBin = () => profilesBin(cardBank(), exportTarget.fw, Boolean(exportTarget.labels));
 async function cardFiles(onStatus?: (msg: string) => void) {
+  const ep1 = isEp1();
   const compacted = compactBank(O.bank);
   const bankForCard = cardBank();
   const lb = profilesBin(bankForCard, exportTarget.fw, Boolean(exportTarget.labels));
   const profile = { name: profileName(), data: lb };
   if (exportTarget.id === 'profiles') return [profile];
   const files: {name: string; data: Uint8Array}[] = [];
-  if (exportTarget.curves) files.push({name: 'CURVES.BIN', data: curvesBin(lb, bankForCard)});
-  if (bankHasPhysical(compacted)) {
+  if (!ep1 && exportTarget.curves) files.push({name: 'CURVES.BIN', data: curvesBin(lb, bankForCard)});
+  if (ep1 || bankHasPhysical(compacted)) {
     files.push(...await buildPhysicalCardFilesAsync(lb, compacted, (done, total, name) => {
       onStatus?.(`正在烘焙物理胶卷 (${done}/${total})：${name}…`);
-    }));
-    try {
+    }, ep1));
+    if (ep1) return [...files,profile];
+    {
       const resp = await fetch(new URL('./A53BENCH.DAT', document.baseURI));
-      if (resp.ok) {
-        const dat = new Uint8Array(await resp.arrayBuffer());
-        if (dat.length > 1024 && dat.length <= 65536) {
-          files.push({ name: 'A53BENCH.DAT', data: dat });
-        }
-      }
-    } catch { /* offline / test environment without public A53BENCH.DAT */ }
+      if (!resp.ok) throw Error('无法加载 OM-3 暗房引擎，请刷新后重试。');
+      const dat = new Uint8Array(await resp.arrayBuffer());
+      if (dat.length > 98304 || !new TextDecoder().decode(dat.subarray(0,20)).startsWith('begin 644 /tmp/b.gz'))
+        throw Error('OM-3 暗房引擎文件无效，已停止导出。');
+      files.push({ name: 'A53BENCH.DAT', data: dat });
+    }
   }
   onStatus?.('正在生成盒签图集 NAMES.BIN…');
   files.push({name: 'NAMES.BIN', data: await namesBin(compacted, view.labelFont)});
@@ -3032,7 +3033,7 @@ function om3ExportDialog(cardOnly = false) {
     disabled: probs.length > 0, onclick: () => busy(zip, async () => {
       const files = (await cardFiles()).map((f) => ({ name: `OM3MOD/${f.name}`, data: f.data }));
       files.push({ name: `${fname}.om3.json`, data: new TextEncoder().encode(bankJson()) });
-      download(`${fname}-card.zip`, makeZip(files), 'application/zip');
+      download(`${ep1 ? 'EP1-' : ''}${fname}-card.zip`, makeZip(files), 'application/zip');
     }),
   }, '下载');
   const profileDownload = h('button', { disabled: probs.length > 0, onclick: () => download(profileName(), looksBin()) }, profileName());
@@ -3046,16 +3047,19 @@ function om3ExportDialog(cardOnly = false) {
       download('PHYS.BIN', pf[0].data);
     },
   }, 'PHYS.BIN');
-  const filesNote = h('p', { class: 'help' },
+  const ep1 = isEp1();
+  const filesNote = ep1 ? h('p', { class: 'help' },
+    'E-P1 专用 · 20 卷 Fn 胶卷盒。导出 LOOKS.BIN、PHYS.BIN 与物理卷的 Y33。物理卷为近似转换，预览供参考，不支持 OM-3 光谱显影或日期后背。双机共用卡请选择 OM-3 导出。')
+    : h('p', { class: 'help' },
     '按 Nostalgia-OM 当前标准格式导出（含自定义盒签与机身短句）。'
     + (physCount > 0 ? `本盒含 ${physCount} 卷物理胶卷，将自动附带 PHYS.BIN、多卷 81 波段引擎包（Pxx.PHF / A53BENCH.DAT）与实时预览包（Pxx.Y33）。` : ''));
   const canWrite = typeof (window as unknown as {showDirectoryPicker?: unknown}).showDirectoryPicker === 'function';
   toCard.hidden = !canWrite;
   zip.textContent = '下载 SD 卡包';
-  const singleFiles = cardOnly ? null : h('details', { class: 'export-options' },
+  const singleFiles = cardOnly || ep1 ? null : h('details', { class: 'export-options' },
     h('summary', {}, '单独下载文件'),
     h('div', { class: 'ex-row' }, h('b', {}, '单独下载'), h('div', { class: 'ex-btns' }, profileDownload, curveDownload, physDownload)));
-  modal((cardOnly ? '写入 SD 卡' : '导出胶片盒') + ' · ' + O.name, h('div', { class: 'export' },
+  modal((ep1 ? 'E-P1 · ' : 'OM-3 · ') + (cardOnly ? '写入 SD 卡' : '导出胶片盒') + ' · ' + O.name, h('div', { class: 'export' },
     h('p', { class: 'export-count' }, `${n} / ${COLORS * PER} 卷`),
     probs.length
       ? h('div', { class: 'problems-box' }, h('b', {}, `请先修正 ${probs.length} 处配方问题`), h('ul', { class: 'problems' }, ...probs.slice(0, 12).map(p => h('li', {}, fmt(p)))))
@@ -3064,7 +3068,7 @@ function om3ExportDialog(cardOnly = false) {
       ? h('section', { class: 'card-export' },
           h('p', {}, canWrite ? '选 SD 卡根目录，配方将写入 OM3MOD。也可以直接选 OM3MOD 文件夹。' : '当前浏览器不支持直接写入文件夹，请下载 SD 卡包并解压到 SD 卡根目录。'),
           filesNote,
-          h('p', { class: 'help' }, '插回机身后，开机半按快门载入胶片。'),
+          h('p', { class: 'help' }, ep1 ? '重新开机后按 Fn 选卷。LOOKS 下的 SLOTS.TXT 或 ARTn.LUT 会启用固定六槽。' : '插回机身后，开机半按快门载入胶片。'),
           h('div', { class: 'ex-btns' }, canWrite ? toCard : zip), cardStatus)
       : h('div', { class: 'ex-row' },
           h('div', {}, h('b', {}, 'SD 卡包'), filesNote),

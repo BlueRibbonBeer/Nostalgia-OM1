@@ -1,0 +1,586 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nostalgia-OM · 双机型模拟器</title>
+<style>
+:root{color-scheme:dark;--bg:#101416;--panel:#181d21;--text:#e9eeee;--dim:#a8b6bc;--line:#343e43;--good:#78d6b0;--wait:#ffbe71;--bad:#ff8980;--accent:#b5dbf0}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 system-ui,"Microsoft YaHei",sans-serif}
+main{max-width:1200px;margin:auto;padding:26px 30px}
+header,.row,nav,#actions,#steps{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+header{justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:18px}
+h1,h2,p{margin:0}h1{font:600 23px system-ui;letter-spacing:.02em}h2{font-size:20px;font-weight:600}
+small,.dim,#caption{font-size:13px;color:var(--dim)}.mono,pre,code{font-family:ui-monospace,Consolas,monospace}
+button{appearance:none;font:inherit;color:var(--text);cursor:pointer;background:var(--panel);border:1px solid var(--line);border-radius:7px;min-height:40px;padding:7px 15px}
+button:hover:not(:disabled){background:#2b373f}button:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button:disabled{opacity:.42;cursor:default}button[aria-pressed=true],#start{background:var(--accent);color:#101b22;border-color:var(--accent)}
+button[aria-pressed=true]:hover:not(:disabled),#start:hover:not(:disabled){background:#d1ecfb}
+nav{padding:22px 0}nav button{font-weight:550}
+article{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(305px,1fr);gap:24px}
+section,aside{min-width:0}section{display:flex;flex-direction:column;gap:13px}
+#screen{background:#080b0d;min-height:290px;aspect-ratio:3/2;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;border-radius:10px;border:1px solid var(--line)}
+#screen img{width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
+#screen .board{width:100%;height:100%;padding:6%;display:flex;flex-direction:column;justify-content:center;gap:14px;overflow:auto}
+#screen .board strong{font-size:28px;overflow-wrap:anywhere}
+#screen .board code{display:block;white-space:pre-wrap;font-size:14px;line-height:1.4;overflow:auto;min-height:40px;overflow-wrap:anywhere}
+#screen .plate{position:absolute;left:7%;right:7%;bottom:7%;background:rgba(10,14,17,.93);color:white;padding:12px 15px;display:grid;gap:6px;border-left:3px solid var(--accent);overflow-wrap:anywhere}
+#screen .plate strong{font-family:monospace;font-size:19px}
+#actions{margin-top:3px}#actions button{min-width:48px;font:600 14px/1.2 ui-monospace,monospace;min-height:44px}
+#steps button{padding:5px 10px;min-height:34px;font-size:13px}
+#verdict{font-weight:500} [data-state=passed]{color:var(--good)}[data-state=blocked]{color:var(--wait)}[data-state=failed]{color:var(--bad)}
+#message{font-size:14px;overflow-wrap:anywhere;color:var(--dim)}
+#summary{display:grid;gap:6px;padding:14px 0;border-bottom:1px solid var(--line)}
+#stats{margin:0}#stats div{display:flex;gap:10px;align-items:baseline;justify-content:space-between;border-bottom:1px solid var(--line);padding:10px 0;font-size:14px}
+dt{color:var(--dim);flex:none}dd{margin:0;text-align:right;font-family:ui-monospace,monospace;overflow-wrap:anywhere}
+summary{cursor:pointer;padding:14px 0}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;background:var(--panel);padding:14px;border-radius:6px}
+footer{padding:18px 0;border-top:1px solid var(--line);margin-top:24px;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
+[hidden]{display:none!important}
+#mount{margin-top:10px;border-top:1px solid var(--line)}
+select,input{max-width:100%;font:inherit}select{padding:6px;border-radius:5px;background:var(--panel)}
+#slots{margin:8px 0;font-family:monospace;overflow-wrap:anywhere}
+#tones{border-top:1px solid var(--line)}
+#queues{border-top:1px solid var(--line);padding-top:12px}
+#queueList{max-height:370px;overflow:auto;margin:6px 0}
+#queues th{position:sticky;top:0;background:var(--panel)}
+#steps small{width:100%;margin-top:5px}
+#queues table{width:100%;border-collapse:collapse;font-size:13px}
+#queues th,#queues td{padding:7px 3px;text-align:left;border-bottom:1px solid var(--line)}
+#queues th{color:var(--dim);font-weight:500}
+#queues td{font-family:ui-monospace,Consolas,monospace}
+#queues td:last-child{font-family:inherit;text-align:right}
+@media(max-width:520px){#queues td,#queues th{font-size:11px;padding:6px 1px}}
+#comparison{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+#comparison canvas{width:100%;background:#080b0d;border-radius:5px;display:block;margin-top:6px}
+#cardInputs{display:grid;gap:7px;margin-bottom:14px}
+#omImport{display:grid;gap:7px;padding:12px;border:1px solid var(--line);border-radius:7px;background:var(--panel)}
+#omStatus{overflow-wrap:anywhere}
+#rolls{font:15px ui-monospace,monospace;padding:7px 9px;border:1px solid #56646b;border-radius:5px;background:var(--bg);width:100%}
+#rolls:invalid{border-color:var(--bad)}
+@media(max-width:800px){main{padding:16px}article{grid-template-columns:minmax(0,1fr);gap:12px}nav{padding:16px 0}nav button{padding:6px 10px}#screen{min-height:215px}#screen .board{padding:5%}#screen .board code{font-size:12px}#screen .plate{left:3%;right:3%;bottom:3%;padding:7px 10px}#screen .plate strong{font-size:15px}#actions button{padding:7px 11px}}
+</style>
+<main>
+<header><div class="row"><h1>Nostalgia-OM</h1><span class="dim">OM-Emu 双机型模拟器</span></div><div class="row"><span class="dim" id="connection"></span><span id="verdict"></span></div></header>
+<nav id="models" aria-label="机型与固件"></nav>
+<article>
+<section>
+<div id="screen" aria-label="测试输出"></div>
+<div id="caption"></div>
+<div id="actions" aria-label="交互按键"></div>
+<p id="activity" role="status" class="dim"></p>
+<div id="steps" aria-label="查看录制的各步"></div>
+<div id="queues" hidden>
+<div class="row"><h2>启动消息</h2><small id="ipcCount"></small></div>
+<div id="queueList"><table><thead><tr><th>接收队列</th><th>消息标识</th><th>命令</th><th>状态</th></tr></thead><tbody id="ipc"></tbody></table></div>
+<small>仅跟踪部分启动请求。截帧时尚未回复的消息排在顶部，可能仍在处理。</small>
+</div>
+<details id="tones" hidden>
+<summary>ART 六档亮度曲线对照</summary>
+<div class="row">
+<select id="toneSlot" aria-label="预览 ART 亮度曲线"></select><small id="toneInfo"></small>
+</div>
+<div id="comparison">
+<small>亮度曲线<canvas width="320" height="240" id="curve"></canvas></small>
+<small>输入<canvas width="320" height="240" id="before"></canvas></small>
+<small>映射结果<canvas width="320" height="240" id="after"></canvas></small>
+</div>
+<p class="dim">从固件或虚拟卡读取静态照片的亮度表，按 10 位转 8 位预览。未模拟色彩、颗粒、模糊等处理。此处切换 ART 仅改变对照图。</p>
+</details>
+</section>
+<aside>
+<div id="modes" class="row" aria-label="运行模式"></div>
+<div id="summary"><div class="row"><h2 id="title"></h2><span id="badge"></span></div><p id="message"></p></div>
+<dl id="stats"></dl>
+<details id="mount" hidden>
+<summary id="inputTitle">虚拟 SD 卡与取景测试图</summary>
+<div id="cardInputs">
+<div id="omImport" hidden>
+<label for="omFiles">OM3MOD 胶卷</label>
+<input type="file" id="omFiles" multiple aria-describedby="omHint">
+<small id="omHint">全选目录内文件即可。重新选择 LOOKS.BIN 会清除上批文件。可另选 LOOKS 下的 SLOTS.TXT。</small>
+<small id="omStatus" role="status"></small>
+<label for="rolls">ART1–6 对应卷号</label>
+<input id="rolls" type="text" autocomplete="off" placeholder="01 02 03 04 05 06" aria-describedby="rollHint">
+<small id="rollHint">默认按 Fn 浏览 20 卷。填写六个卷号、导入 SLOTS.TXT 或 ARTn.LUT 时使用固定六槽。</small>
+</div>
+<div class="row">
+<select id="slot" aria-label="选择滤镜槽"><option>ART1</option><option>ART2</option><option>ART3</option><option>ART4</option><option>ART5</option><option>ART6</option></select>
+<input type="file" id="lut" accept=".lut" aria-label="导入 LUT1 文件">
+</div>
+<div id="slots" class="dim"></div>
+<button type="button" id="clear">恢复默认卡</button>
+<p class="dim">每槽可指定一个 LUT1 文件，最大 1024 字节，优先于同槽的 OM3MOD 胶卷。启动或重启交互会话后生效，仅存于内存。</p>
+</div>
+<input type="file" id="photo" accept="image/png,image/jpeg,image/webp" aria-label="取景测试图">
+<p class="dim" id="photoState">可选。仅向本机模拟器发送 320 × 240 亮度数据，重启交互后生效。</p>
+</details>
+<details><summary>查看执行记录</summary><pre id="log"></pre></details>
+</aside>
+</article>
+<footer class="dim"><span>仅在本机运行 · 虚拟卡与机身存储隔离</span><span class="mono" id="pin"></span></footer>
+</main>
+<script>
+'use strict';
+const {report,live,controls} = /*REPORT*/null;
+const byId = id => document.getElementById(id);
+const words = {passed:'通过',failed:'失败',blocked:'未通过完整验收'};
+const modeLabels = {ui:'交互',boot:'内核',app:'应用启动',exif:'EXIF'};
+const keyNames={fn:'Fn',start:'初始',up:'↑',down:'↓',left:'←',right:'→',ok:'OK',menu:'MENU',info:'INFO',s1:'半按','main+1':'拨轮 +','main-1':'拨轮 −'};
+const groups = new Map();
+for(const item of report.records){
+  const id=item.id.slice(0,item.id.lastIndexOf('-'));
+  if(!groups.has(id))groups.set(id,[]);
+  groups.get(id).push(item);
+}
+const label = r => (r.model==='E147'?'OM-3':'E-P1')+'  ·  '+(r.build?.version || r.version || r.input || '未加载');
+const variants={start:'严格执行',splash:'除尘画面',camera:'拍摄界面',key:'默认按键',fn174:'Fn · 影像模式',film:'Fn · 左两次',right:'向右',confirm:'确认 OK',pc:'USB 连接',reset:'USB 复位',assisted:'校准对照',low:'低电量',scpu:'SIO3 对照'};
+Object.assign(variants,{zoom:'左键 · 7×',zoom10:'左键 · 10×',zoomExit:'平移 → OK 退出'});
+const route = location.hash.slice(1);
+const development=report.records.some(r=>r.build&&r.mode==='app');
+const initialMode = Object.hasOwn(variants,route)||development?'app':'ui';
+const initial = report.records.find(r=>r.version==='2.6'&&r.mode===initialMode)||report.records.find(r=>r.mode===initialMode)||report.records[0];
+const preview=item=>item.steps.find(s=>s.key==='camera'||(s.lcd?.trace&&s.frame))||item.steps.at(-1);
+let active=initial, current=initial.steps.find(s=>s.key===(route||(development?'fn174':'')))||preview(initial), running=false, pending=false;
+const uploads=Array(6).fill(null);
+const omFiles=new Map();
+const validRolls=s=>/^(?:(?:0[1-9]|1[0-9]|20) ){5}(?:0[1-9]|1[0-9]|20)$/.test(s);
+function rollOverride(){
+  return byId('rolls').value.trim().replace(/\s+/g,' ');
+}
+function updateOmStatus(message=''){
+  const rolls=rollOverride();
+  const invalid=rolls&&!validRolls(rolls);
+  byId('rolls').setCustomValidity(invalid?'请填写六个两位卷号，范围 01–20。':'');
+  const names=['LOOKS.BIN','PHYS.BIN','SLOTS.TXT'].filter(k=>omFiles.has(k));
+  const physical=omFiles.size-names.length;
+  if(physical)names.push(physical+' 份 Y33');
+  const status=byId('omStatus');
+  status.dataset.state=invalid?'failed':'';
+  status.textContent=[
+    names.length?'已选择 '+names.join(' · '):'未选择胶卷文件',
+    !omFiles.has('LOOKS.BIN')&&omFiles.size?'还需 LOOKS.BIN':'',
+    invalid?'请填写六个两位卷号，范围 01–20。':rolls?'已用输入的卷号覆盖 SLOTS.TXT':'',
+    message,
+  ].filter(Boolean).join('。');
+}
+byId('rolls').oninput=()=>updateOmStatus();
+byId('omFiles').onchange=e=>{
+  const selected=new Map(), skipped=[];
+  for(const file of e.target.files){
+    const name=file.name.toUpperCase();
+    if(name==='LOOKS.BIN'&&!file.size){
+      e.target.value='';
+      updateOmStatus('LOOKS.BIN 为空，本次选择未生效。');
+      return;
+    }
+    if(!Object.hasOwn(report.omCardLimits,name)||!file.size){skipped.push(name);continue}
+    if(file.size>report.omCardLimits[name]){
+      e.target.value='';
+      updateOmStatus(name+' 超过 '+report.omCardLimits[name]+' 字节，本次选择未生效。');
+      return;
+    }
+    selected.set(name,file);
+  }
+  // A different bank can assign entirely different rolls to the same
+  // Pxx filename. Only files from this selection belong to the new bank.
+  if(selected.has('LOOKS.BIN'))omFiles.clear();
+  for(const [name,file] of selected)omFiles.set(name,file);
+  e.target.value='';
+  updateOmStatus(skipped.length?'已忽略 '+skipped.length+' 个无关或空文件':'');
+};
+async function cardBody(){
+  const input={};
+  if(uploads.some(Boolean))input.slots=uploads.map(s=>s?.base64??null);
+  if(testImage)input.luma=testImage;
+  if(active.build?.omCard){
+    const rolls=rollOverride();
+    if(rolls&&!validRolls(rolls))throw Error('请填写六个两位卷号，范围 01–20。');
+    const card={};
+    for(const [name,file] of omFiles){
+      if(rolls&&name==='SLOTS.TXT')continue;
+      const bytes=new Uint8Array(await file.arrayBuffer());
+      if(!bytes.length||bytes.length>report.omCardLimits[name])throw Error(name+' 大小无效，请重新选择。');
+      const binary=String.fromCharCode(...bytes);
+      if(name==='SLOTS.TXT'&&!validRolls(binary.replace(/\r?\n$/,'')))
+        throw Error('SLOTS.TXT 卷号无效，请在虚拟卡中重新填写。');
+      card[name]=btoa(binary);
+    }
+    if(rolls)card['SLOTS.TXT']=btoa(rolls);
+    if(Object.keys(card).length)input.omCard=card;
+  }
+  return Object.keys(input).length?JSON.stringify(input):undefined;
+}
+let testImage;
+byId('photo').onchange=async e=>{
+  const file=e.target.files[0];
+  testImage=undefined;
+  if(!file){byId('photoState').textContent='使用默认测试图';drawTone();return}
+  try{
+    const image=await createImageBitmap(file);
+    const canvas=document.createElement('canvas');canvas.width=320;canvas.height=240;
+    const ctx=canvas.getContext('2d');
+    const scale=Math.max(320/image.width,240/image.height),w=image.width*scale,h=image.height*scale;
+    ctx.drawImage(image,(320-w)/2,(240-h)/2,w,h);
+    image.close();
+    const rgb=ctx.getImageData(0,0,320,240).data,rows=[];
+    for(let y=0;y<240;y++){
+      const row=new Uint8Array(320);
+      for(let x=0;x<320;x++){
+        const i=(y*320+x)*4;
+        row[x]=(77*rgb[i]+150*rgb[i+1]+29*rgb[i+2]+128)>>8;
+      }
+      rows.push(String.fromCharCode(...row));
+    }
+    testImage=btoa(rows.join(''));
+    byId('photoState').textContent='测试图已就绪，亮度曲线对照已更新。';
+  }catch{byId('photoState').textContent='无法读取此测试图'}
+  drawTone();
+};
+function drawTone(){
+  const slot=current.tone?.slots[byId('toneSlot').selectedIndex];
+  if(!slot)return;
+  const ctx=id=>byId(id).getContext('2d');
+  const plot=ctx('curve'), before=ctx('before'), after=ctx('after');
+  const src=before.createImageData(320,240), dst=after.createImageData(320,240);
+  const gray=testImage&&atob(testImage);
+  for(let i=0;i<320*240;i++){
+    const x=i%320,y=Math.floor(i/320);
+    const value=gray?gray.charCodeAt(i):(y<120?Math.floor(x*256/320):Math.floor(x/20)*17);
+    for(let c=0;c<3;c++){src.data[4*i+c]=value;dst.data[4*i+c]=slot.curve[value]}
+    src.data[4*i+3]=dst.data[4*i+3]=255;
+  }
+  before.putImageData(src,0,0);after.putImageData(dst,0,0);
+  plot.clearRect(0,0,320,240);
+  plot.strokeStyle='#394248';plot.lineWidth=1.5;plot.beginPath();
+  for(let i=0;i<=4;i++){
+    plot.moveTo(8+i*76,8);plot.lineTo(8+i*76,232);
+    plot.moveTo(8,8+i*56);plot.lineTo(312,8+i*56);
+  }
+  plot.moveTo(8,232);plot.lineTo(312,8);plot.stroke();
+  plot.strokeStyle='#ffcd6e';plot.lineWidth=3;plot.beginPath();
+  slot.curve.forEach((v,i)=>plot.lineTo(8+i*304/255,232-v*224/255));
+  plot.stroke();
+  byId('toneInfo').textContent=slot.origin+' · 中灰 128 → '+slot.curve[128];
+}
+byId('toneSlot').onchange=drawTone;
+function updateSlots(){
+  byId('slots').textContent=uploads.flatMap((s,i)=>s?['ART'+(i+1)+' · '+s.name]:[]).join(' / ')||'未指定替换配方';
+}
+byId('lut').onchange=async e=>{
+  const file=e.target.files[0], index=byId('slot').selectedIndex;
+  if(!file)return;
+  e.target.value='';
+  if(file.size>1024||!file.size){byId('slots').textContent='文件大小应为 1 至 1024 字节';return}
+  const raw=new Uint8Array(await file.arrayBuffer());
+  uploads[index]={name:file.name,base64:btoa(String.fromCharCode(...raw))};
+  updateSlots();
+};
+byId('clear').onclick=()=>{
+  uploads.fill(null);omFiles.clear();byId('rolls').value='';updateSlots();updateOmStatus();
+};
+updateSlots();
+updateOmStatus();
+const make=(tag,text,cls)=>{const el=document.createElement(tag);if(text!==undefined)el.textContent=text;if(cls)el.className=cls;return el};
+const set=(el,state,txt)=>{el.dataset.state=state;el.textContent=txt||words[state]};
+function button(parent,text,click,pressed){
+  const b=make('button',text);b.type='button';b.onclick=click;
+  if(pressed!==undefined)b.setAttribute('aria-pressed',String(pressed));
+  parent.append(b);return b;
+}
+function stat(key,value){
+  if(value==null)return;
+  const row=make('div');row.append(make('dt',key),make('dd',String(value)));byId('stats').append(row);
+}
+function messages(ipc){
+  const list=ipc?.requests||[], target=byId('ipc');
+  target.replaceChildren();
+  byId('queueList').scrollTop=0;
+  byId('queues').hidden=!list.length;
+  if(!list.length)return;
+  const count=list.filter(r=>r.repliedAt).length;
+  byId('ipcCount').textContent=count+' / '+list.length+' 已回复'+(ipc.truncated?' · 记录已截断':'');
+  for(const r of [...list].sort((a,b)=>Number(!!a.repliedAt)-Number(!!b.repliedAt))){
+    const tr=make('tr'), status=make('td');
+    set(status,r.repliedAt?'passed':'blocked',r.repliedAt?'已回复':r.acceptedAt?'已收未回':'已发送');
+    tr.append(make('td',r.queue),make('td',r.token),make('td','0x'+parseInt(r.command,16).toString(16)),status);
+    target.append(tr);
+  }
+}
+function select(item,step=preview(item)){
+  if(pending)return;
+  running=false;active=item;current=step;byId('activity').textContent='';render();
+}
+function physicalMenu(){return active.mode==='app'&&active.model==='E068'&&active.version==='2.6'}
+async function press(key){
+  const physical=physicalMenu();
+  if(pending||!live||(!physical&&active.mode!=='ui')||(!running&&key!=='start'))return;
+  pending=true;buttons();byId('activity').textContent=physical?'正在从复位执行按键序列…':key==='start'?'正在初始化独立会话…':'处理中…';
+  try{
+    const body=!physical&&key==='start'&&active.model==='E068'&&active.version==='2.6'
+      ?await cardBody():undefined;
+    const r=await fetch('/step/'+active.id+'/'+key,{method:'POST',headers:{'X-OM-Lab':'1'},body});
+    if(!r.ok)throw Error(await r.text());
+    current=await r.json();
+    if(physical){
+      const p=current.physical;
+      running=!!(p?.complete&&!p.ended);
+      const seq=['Fn',...(p?.keys||[]).map(k=>keyNames[k])].join(' → ');
+      byId('activity').textContent=!p?.complete?'按键序列未完成 · '+(current.reason||'请重新启动'):
+        seq+(running?' · 可继续按键':key==='ok'?' · 已退出菜单':' · 本次按键已达上限');
+    }else{
+      running=current.status!=='failed'&&!!(current.state!=null||current.gui);
+      byId('activity').textContent=running?'实时会话 · '+keyNames[key]:'会话已停止';
+    }
+  }catch(e){running=false;byId('activity').textContent=e.message}
+  finally{pending=false;render()}
+}
+function buttons(){
+  const box=byId('actions');box.replaceChildren();
+  if(live&&active.mode==='ui'){
+    button(box,running?'重启会话':'启动交互',()=>press('start')).id='start';
+    for(const key of controls[active.model]) {
+      if(key==='fn'&&active.version!=='2.6')continue;
+      button(box,keyNames[key]||key,()=>press(key)).disabled=!running;
+    }
+  }
+  if(live&&physicalMenu()){
+    button(box,running?'重新按 Fn':'启动 Fn 交互',()=>press('start')).id='start';
+    for(const key of ['left','right','ok'])button(box,keyNames[key],()=>press(key)).disabled=!running;
+    if(!running&&!pending&&!current.physical)byId('activity').textContent='每次输入从复位重放全部按键，需要几秒钟。下方也可直接查看录制结果。';
+  }
+  byId('clear').disabled=pending;
+  for(const id of ['lut','omFiles','rolls','photo'])byId(id).disabled=pending;
+  if(pending)document.querySelectorAll('button').forEach(b=>b.disabled=true);
+}
+function render(){
+  const {mode,model}=active, ep=model==='E068', s=current, area=byId('screen');
+  messages(s.ipc);
+  const sd=live&&mode==='ui'&&ep&&active.version==='2.6';
+  byId('mount').hidden=!s.tone&&!sd;
+  byId('cardInputs').hidden=!sd;
+  byId('omImport').hidden=!sd||!active.build?.omCard;
+  byId('inputTitle').textContent=sd?'虚拟 SD 卡与取景测试图':'ART 亮度测试图';
+  if(!testImage)byId('photoState').textContent=sd?'仅向本机发送 320 × 240 亮度数据，重启交互后用于菜单和峰值测试。':'亮度对照只在浏览器内处理。';
+  byId('tones').hidden=!s.tone;
+  if(s.tone){
+    const selector=byId('toneSlot');
+    selector.replaceChildren(...s.tone.slots.map((v,i)=>make('option','ART '+(i+1)+' · '+v.name)));
+    selector.selectedIndex=Math.max(0,(s.state?.cursor??1)-7);
+    drawTone();
+  }
+  for(const id of ['models','modes','stats','steps','screen'])byId(id).replaceChildren();
+  for(const list of groups.values()){
+    button(byId('models'),label(list[0]),()=>select(list.find(r=>r.mode===mode)||list.find(r=>r.mode==='ui')||list[0]),list.includes(active));
+    if(list.includes(active))for(const item of list)button(byId('modes'),modeLabels[item.mode],()=>select(item),item===active);
+  }
+  byId('title').textContent={ui:ep?'E-P1 菜单与叠加层':'OM-3 取景屏',boot:'内核与串口',app:'图形应用启动',exif:'EXIF 回归'}[mode];
+  const outcome=mode==='app'?s:active.steps.includes(s)?active:s;
+  set(byId('badge'),outcome.status,mode==='ui'&&ep&&outcome.status==='blocked'?'局部模拟':undefined);
+  const partial=mode==='ui'&&ep&&s.state&&s.partial?.status==='passed';
+  const dust=s.display?.target==='0xaeeee400'&&s.display.bitmaps?.length===1;
+  const shot=s.guiQueue?.liveAt && s.frame;
+  const pressed=s.guiQueue?.events?.[0];
+  const pm=s.guiQueue?.pictureMode;
+  const pictureMode=pressed?.binding===174 && pressed.followUpHandler && pm?.openedAt;
+  const fromRom=active.build && pressed?.binding===174 && s.guiQueue?.fnAssignment?.source!=='fixture';
+  if(shot && s.status==='blocked' && s.reason==='Instruction limit')
+    set(byId('badge'),'passed',pictureMode?'已验证菜单响应':'已进入拍摄循环');
+  const waiting=s.ipc?.requests.find(r=>!r.repliedAt&&r.acceptedAt&&r.queue==='0x2340acc3');
+  const box=pm?.open && s.display?.filmBox?.findLast(f=>f.role==='current');
+  if(box || s.lcd?.trace?.filmBox)byId('title').textContent='E-P1 胶卷盒';
+  const zoom=s.guiQueue?.zoom;
+  if(zoom)byId('title').textContent='E-P1 放大对焦';
+  const changed=zoom?.scale.includes(zoom?.ratio===10?128:184);
+  byId('message').textContent=zoom?
+    (!changed?'未检测到放大指令。':zoom.scale.at(-1)===1576?
+     '左键放大，右、左平移，OK 退出。画面参数已恢复。':
+     '模拟机身的左键已指派给「放大显示」。固件已请求 '+zoom.ratio+'× 放大。黑色区域没有传感器画面。'):
+    box?
+    (s.key==='film'?'回放为 Fn → 左 → 左。':'')+'前六档是普通模式，第 7 至 12 档是胶片。'+
+    (s.physical?'左右切卷，OK 退出。':live?'点击「启动 Fn 交互」从当前机身设置开始。':''):
+    partial?'已执行固件菜单例程。整机开机后的 LCD 输出尚未验证。':
+    s.scpu?.mode==='tx'?(s.scpu.transfers.length?'已模拟串口发送和就绪信号，尚未模拟对端回复。':'该版本没有向 SIO3 发送数据。') :
+    pictureMode&&!pm.open&&pm.result===0?'固件已处理 OK 并退出菜单，当前影像模式为 '+pm.value+'。本次操作只影响模拟内存。':
+    pictureMode&&s.physical?'固件当前选中影像模式 '+pm.value+'。左右键切换选项，OK 确认并退出。':
+    pictureMode&&pm.value!==pm.before?'固件接收了右键，影像模式从 '+pm.before+' 切到 '+pm.value+'。选择「确认 OK」查看退出菜单后的状态。':
+    pictureMode&&fromRom?'开发版固件使用自己的 Fn 默认值。按键已到达影像模式菜单，本次没有从模拟器写入 Fn 设置。':
+    pictureMode?'模拟机身将 Fn 临时分配给影像模式。固件收到 Fn 后调用补丁并派发 OK。选择「向右」查看下一档。':
+    pressed?.binding===362?'默认 Fn 触发人脸识别。模拟器返回零张人脸，可切换到「Fn · 影像模式」对照。':
+    shot&&pressed?.handler==='0x6f3c6dc7'?'进入拍摄界面后按 OK，固件绘制了右侧控制栏。':
+    shot?'已从复位进入拍摄界面。启动场景模拟空卡槽，机身可能提示找不到存储卡。':
+    dust&&waiting?'已显示除尘画面。拍摄服务收到命令 0x'+parseInt(waiting.command,16).toString(16)+'，界面仍未收到回复。':
+    dust?'开机时由固件绘制的除尘画面。选择「拍摄界面」查看后续状态。':
+    mode==='app'&&s.division&&s.usb?.mode==='detached'?'已模拟拔下 USB。除零时设置溢出标志，商和余数假定为零。下方列出固件任务实际收发的消息。':
+    mode==='app'&&s.division?'USB 对照运行采用相同的除零假设。进入电脑连接界面后，拍摄菜单不会自动打开。':
+    mode==='app'&&s.calibration?.applied?'对照运行提前调用校准表例程，模拟 USB 已连接和空卡槽。':
+    mode==='app'&&s.fault?.code===6?'常规启动时，解释器在除零指令处停止。校准表尚未填入可用值。':
+    outcome.status!=='passed'?outcome.reason:mode==='exif'?'逐项比较固件写出的标签和预期内容。':
+    mode==='boot'?'已运行到用户任务与串口提示符，界面交互单独验收。':
+    mode==='app'?outcome.reason:'在 OM-Emu 中执行 OM-3 界面和输入事件。';
+  let caption='';
+  if(ep && active.language){
+    const name={'zh-CN':'简体中文','zh-TW':'繁體中文',en:'English',ja:'日本語'}[active.language];
+    stat('机身语言',name+(mode==='app'&&!s.language?.loaded?' · 待加载':''));
+  }
+  if(active.build){
+    stat('固件版本',active.build.version);
+    stat('构建机型',active.model);
+    stat('底版',ep?'BODY '+active.build.base:'OM-3 1.1');
+    stat('镜像 SHA-256',active.build.package_sha256.slice(0,16)+'…');
+    if(ep){
+      stat('补丁数量',active.build.patches);
+      stat('改动块',active.build.changedBlocks.map(i=>'OE'+i).join(' · '));
+    }
+  }
+  if(s.frame){
+    const img=make('img');img.src=s.frame.src||active.id+'/'+s.frame.file;img.alt=mode==='app'?'E-P1 启动 OSD':ep?(s.lcd?'E-P1 配方菜单预览':'固件叠加层测试帧'):'OM-3 模拟器输出';
+    area.append(img);
+    stat('帧尺寸',s.frame.width+' × '+s.frame.height);
+    stat('帧哈希',s.frame.sha256.slice(0,16));
+  }
+  if(mode==='ui'&&ep&&s.state){
+    const box=make('div',undefined,s.frame?'plate':'board');
+    const {cursor,selected,screen,name}=s.state;
+    const shown=screen==='pictureMode'?cursor:selected;
+    const choice=s.options?.find(o=>o.id===shown);
+    box.append(make('small',screen==='pictureMode'?'影像模式  ·  选择配方':'取景  ·  当前配方'),make('strong',s.state.rollName||choice?.name||name||'—'));
+    if(screen==='pictureMode')box.append(make('small','◀  切换  ▶      OK  确认'));
+    if(s.lcd?.trace&&s.frame){
+      caption='固件字形与图标 · 宿主按 ROM 模板合成，布局与颜色为估算值';
+      stat('当前选项',s.lcd.name);stat('绘制命令',s.lcd.trace.commands.length);
+    }else{
+      area.append(box);
+      caption=s.frame?(s.inputLuma?'自选测试图':'合成测试图')+'与固件叠加层 · 配方名由宿主标注':'宿主状态视图 · 未采集原生 LCD 帧';
+    }
+    stat('已选择',name);stat('菜单状态',screen==='live'?'取景':s.entry?.fnPostedOK?'Fn 快捷菜单':'超级控制面板');
+    if(s.sd?.length){
+      const loaded=s.sd.filter(item=>item?.loaded);
+      stat('虚拟卡配方',loaded.length);
+      if(s.omFiles?.length){
+        const used=loaded.filter(item=>item.roll);
+        if(s.state.roll)stat('胶卷盒',String(s.state.roll).padStart(2,'0')+' / 20 · '+s.state.rollName);
+        stat('已装入 ART 槽',used.length+' / 6');
+        if(s.entry?.cardReads && !s.entry.installed)stat('装卷失败','已保留原选择');
+        for(const item of used)stat('ART'+item.slot+' · 卷 '+String(item.roll).padStart(2,'0'),item.name);
+      }
+      if(loaded.length && active.language && active.language!=='en'){
+        stat('使用 SD 曲线',loaded.map(item=>'ART'+item.slot).join(', '));
+        if(!active.build?.omCard)stat('配方名称','保留内置名称');
+      }
+    }
+    if(s.sd?.some(item=>item.rejected))stat('固件拒绝',s.sd.filter(item=>item.rejected).map(item=>'ART'+item.slot).join(', '));
+    stat('JPEG 标签',s.selectedExif?.jpeg);stat('ORF 标签',s.selectedExif?.orf);
+    if(!s.lcd){stat('峰值像素',s.overlay?.peaking);stat('斑马纹像素',s.overlay?.zebra)}
+    stat('GUI 接收事件',s.entry?.dispatch?.length);
+  }else if(mode==='ui'&&s.frame){
+    caption='Player · 固件绘制界面，取景场景由模拟器提供';
+    stat('GUI',s.gui);stat('调色板警告',s.paletteWarnings);
+  }else{
+    const board=make('div',undefined,'board');
+    if((mode==='boot'||mode==='app')&&s.console){
+      const serial='串口原始输出 · 逻辑闪存与中断由模拟器提供';
+      const picture=shot?'固件绘制的界面 · 模拟器合成显示层，黑色区域无传感器画面':
+        variants[s.key]+(dust?' · 固件位图和 256 色调色板':' · 固件绘图命令，宿主解码字形并估算颜色');
+      const code=make('code',s.console);
+      board.append(code);
+      caption=s.frame?picture:serial;
+      if(s.frame){
+        const img=area.querySelector('img');
+        const toggle=button(byId('steps'),'查看串口',()=>{
+          const showLog=area.contains(img);
+          area.replaceChildren(showLog?board:img);
+          if(showLog)code.scrollTop=code.scrollHeight;
+          toggle.textContent=showLog?'查看开机画面':'查看串口';
+          byId('caption').textContent=showLog?serial:picture;
+        });
+      }
+      if(mode==='app'){
+        const q=s.guiQueue;
+        stat('启动条件',s.physical?'Fn 按键交互':variants[s.key]);
+        if(zoom) {
+          stat('取景按键',zoom.keys.map(k=>({left:'左',right:'右',ok:'OK',info:'INFO'})[k]).join(' → '));
+          stat('图像缩放寄存器',zoom.scale.map(n=>'0x'+n.toString(16)).join(' → '));
+        }
+        if(pictureMode){
+          stat('影像模式',pm.before===pm.value?pm.value:pm.before+' → '+pm.value);
+          stat('菜单状态',pm.open?'打开':'已退出');
+          if(pm.writes?.length)stat('固件写入次数',pm.writes.length);
+        }
+        if(q?.liveAt)stat('进入拍摄循环',q.liveAt.toLocaleString()+' 步');
+        if(pressed?.binding)stat('Fn 分配',pressed.binding===174?'影像模式 · 174':'人脸识别 · '+pressed.binding);
+        if(pressed?.binding===174)stat('Fn 设置来源',s.guiQueue.fnAssignment?.source==='fixture'?'模拟器临时写入':'固件初始化');
+        if(pressed?.followUpHandler)stat('补丁派发 OK',pressed.followUpHandler);
+        if(s.imaging?.baseWrites)stat('取景缓冲区写址次数',s.imaging.baseWrites);
+        if(s.display?.layers?.length)stat('合成图层',s.display.layers.map(l=>l.colors+' 色').join(' + '));
+        stat('USB',({attached:'已连接',detached:'未连接',reset:'模拟主机复位'})[s.usb?.mode]);
+        if(s.usb?.resetRaised)stat('USB 复位中断',s.usb.resetAcknowledged?'固件已确认':'等待确认');
+        if(s.division)stat('除零结果假设','商和余数均为 '+s.division.assumedQuotient);
+        if(s.calibration?.applied)stat('校准表','提前调用 '+s.calibration.entry);
+        if(s.calibration?.observed)stat('固件生成校准表',s.calibration.observed.instruction.toLocaleString()+' 步');
+        stat('电池 ADC',s.batteryAdc);
+        if(s.mechanism?.sample)stat('机构归位输入',s.mechanism.mode==='home'?'模拟高电平':'模拟低电平');
+        if(s.scpu)stat('SIO3 发送次数',s.scpu.transfers.length);
+        if(s.checkpoints?.some(p=>p.name==='bc-scpu-cs-error-8221'))stat('SIO3 片选','模拟高电平 · 0x8221');
+        stat('显示目标',s.display?.target);
+        if(s.display?.bitmaps?.length)stat('索引位图',s.display.bitmaps.length);
+        stat('OSD 命令',s.display?.commands?.length);
+        stat('字形',s.display?.glyphs);
+        stat('GUI 轮询',q?.polls);
+        if(q?.events?.length){
+          if(q.switch)stat('按键输入',(q.switch.irq===58?'ADC':'GPIO')+' · IRQ '+q.switch.irq);
+          if(q.events.some(e=>e.discardedAt))stat('启动期间忽略的按键事件',q.events.filter(e=>e.discardedAt).length);
+          stat('GUI 队列收到按键',q.key.toUpperCase()+' · '+q.events.filter(e=>e.received===12).length+' / '+q.events.length);
+          if(pressed?.handler)stat('按键处理例程',pressed.handler);
+          else if(q.input==='firmware')stat('经按键过滤器处理',q.events.filter(e=>e.filter).length+' / '+q.events.length);
+        }
+      }
+      if(mode==='app')stat('停止原因',s.fault?.code===6?'除零':s.reason==='Idle interrupt limit'?'达到空闲中断上限':s.reason==='Instruction limit'?'达到指令上限':s.reason);
+      stat('系统调用',s.syscalls);stat('闪存读取',s.flashReads?.length);stat('停止地址',s.pc);
+    }else if(mode==='exif'&&s.serialiser){
+      board.append(make('small','MN10300   /   EXIF'),make('strong',s.passed+' / '+(s.total-s.skipped)+' 通过'),
+        make('code',s.status!=='passed'?s.reason:s.skipped?'此版本不含 2.6 胶片名例程':'序列化与胶片名写入均符合预期'));
+      stat('序列化',s.serialiser.passed+' / 37');stat('胶片名',s.description.skipReason?'不适用':s.description.passed+' / 26');stat('未执行',s.skipped);
+      caption='JPEG 和 ORF 的 EXIF 标签 · 英文界面 · 合成输入';
+    }else{board.append(make('strong',words[s.status]),make('p',s.reason))}
+    if(!s.frame)area.append(board);
+    if(s.console&&!s.frame){const code=board.querySelector('code');code.scrollTop=code.scrollHeight}
+  }
+  byId('caption').textContent=caption;
+  stat('指令数',(s.insns??s.instructions??(s.trace?.instructions!=null?s.trace.instructions+(s.selectedExif?.instructions||0)+(s.lcd?.trace?.instructions||0):null))?.toLocaleString());
+  stat('固件哈希',s.hash?.slice(0,16));
+  const record={...s,frame:s.frame&&{...s.frame,src:undefined},tone:s.tone?.source};
+  byId('log').textContent=JSON.stringify(record,null,2);
+  if(active.steps.length>1){
+    if(mode==='ui')byId('steps').append(make('small','回放'));
+    if(mode==='app'){
+      for(const [title,keys] of [['开机回放',['splash','camera','key']],['2.6 按键回放',['fn174','film','right','confirm']],['放大对焦',['zoom','zoom10','zoomExit']],['启动对照',['start','pc','reset','assisted','low','scpu']]]){
+        const steps=keys.map(k=>active.steps.find(t=>t.key===k)).filter(Boolean);
+        if(!steps.length)continue;
+        byId('steps').append(make('small',title));
+        for(const step of steps)button(byId('steps'),step.key==='key'?(active.version==='2.6'?'默认 Fn':'按 OK'):variants[step.key],()=>select(active,step),step===s);
+      }
+    }else active.steps.forEach((step,i)=>button(byId('steps'),(i+1)+' · '+(keyNames[step.key]||step.key),()=>select(active,step),step===s));
+  }
+  buttons();
+}
+document.addEventListener('keydown',e=>{
+  if(!running && !pending && physicalMenu() && !e.repeat && !e.altKey && !e.ctrlKey && !e.metaKey &&
+      !/^(BUTTON|INPUT|SELECT|SUMMARY)$/.test(e.target.tagName)){
+    const step=({f:'fn174',ArrowLeft:'fn174',ArrowRight:'right',Enter:'confirm',o:'confirm'})[e.key];
+    const frame=active.steps.find(s=>s.key===step);
+    if(frame){e.preventDefault();select(active,frame)}
+    return;
+  }
+  if(!running||pending||e.repeat||e.altKey||e.ctrlKey||e.metaKey||/^(INPUT|SELECT)$/.test(e.target.tagName))return;
+  const key={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down',f:'fn',m:'menu',o:'ok',Enter:'ok'}[e.key];
+  if(physicalMenu()&&!['left','right','ok'].includes(key))return;
+  if(e.key==='Enter'&&e.target.tagName==='BUTTON')return;
+  if(key==='fn'&&active.version!=='2.6')return;
+  if(controls[active.model].includes(key)){e.preventDefault();press(key)}
+});
+set(byId('verdict'),report.status,'回归 · '+words[report.status]);
+byId('connection').textContent=live?'本地交互 / 回放':'离线回放';
+byId('pin').textContent='om-emu @ '+report.pin.slice(0,12);
+render();
+</script>
+</html>

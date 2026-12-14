@@ -118,6 +118,8 @@ FOCUS = 'focus-probe-readonly-and-bounds'
 CONTRAST = 'contrast-probe-snapshot-and-ring'
 SCREEN = 'focus-screen-native-pipeline-and-opt-in'
 CAMERA = 'camera-log-layout-and-refresh-replay'
+DISPLAY = 'display-startup-and-handoff'
+DATE_BACK = 'film-box-date-back'
 XPAN = 'xpan-live-capture-and-shutter-beep'
 REAR_DIAL = 0x9032                               # the rear dial's event (cv_ev); a1 its signed clicks
 # (name, a1): first no clicks (the value as it is), then a fast turn of 3, then one past the range.
@@ -816,6 +818,9 @@ TESTS = {
                               (0x7f65, '关闭'), (0x7f66, '开启'), (0x7f0a, '颗粒大小')])
              + ' poweroff', expect=[r'^Card files: all match this firmware$'], language='zh-CN'),
     ],
+    'display-waits-for-shutter': [Boot(
+        'wait wait expect:mem:{FS_ON}=00000000 expect:mem:{FS_CHECKED}=00000000 '
+        's1 wait wait expect:mem:{FS_ON}=01000000 expect:mem:{FS_CHECKED}=01000000 poweroff')],
     'boot-smoke': [
         Boot('s1 wait wait poweroff', expect=[
             r'^Card files: all match this firmware$',
@@ -1921,6 +1926,61 @@ def run_xpan(emu, build, out, card0):
     return XPAN, errors
 
 
+def run_date_back(emu, build, out, card0):
+    """Migrate the previous Store M record and exercise the physical-roll INFO shortcut across power cycles."""
+    sym = elf_symbols(build / 'p.elf')
+    # The previous firmware saved 88 bytes. Use a non-default HUD so a reset can't pass as migration.
+    payload = struct.pack('<19I', 1, 5, 0, 2, 1, 0xfffff, 0, 0, 0, 2, 0, 0, 0, 0, 0, 1, 898, 2, 1)
+    record = struct.pack('<4sHHI', b'OM3M', 12, 88, zlib.crc32(payload)) + payload
+    prepare = ('poke:{MF_C}=' + record.hex() + ' poke:{mf_ok}=00 s1 '
+               'expect:mem:{MF_CFG_HUD}=02000000 expect:mem:{MF_CFG_DATE}=00000000 ')
+    if 'OM3_A53_BENCH' not in sym:
+        return run_test(DATE_BACK, [Boot(prepare + 'poweroff')], emu, build, card0, out)
+    # No physical rolls on the first boot. Insert the standard PHYS index on the second boot.
+    boots = [
+        Boot(prepare + FILM_BOX_BIND + ' up info expect:mem:{FB_SLOT}=01000000 '
+             'expect:mem:{MF_CFG_DATE}=00000000 s1 poweroff'),
+        Boot('s1 up expect:mem:{PH_HAS_PHF}=01 expect:mem:{MF_CFG_DATE}=00000000 '
+             'info expect:mem:{FB_SLOT}=01000000 expect:mem:{MF_CFG_DATE}=01000000 '
+             'expect:mem:{MF_CFG_HUD}=02000000 s1 poweroff', card={'PHYS.BIN': 'PHYS'}),
+        Boot('s1 expect:mem:{MF_CFG_DATE}=01000000 up info expect:mem:{FB_SLOT}=01000000 '
+             'expect:mem:{MF_CFG_DATE}=00000000 ok poweroff'),
+        Boot('s1 expect:mem:{MF_CFG_DATE}=00000000 expect:mem:{MF_CFG_HUD}=02000000 poweroff'),
+    ]
+    _, errors = run_test(DATE_BACK, boots, emu, build, card0, out, fixtures={'PHYS': REPO / 'card/standard/PHYS.BIN'})
+
+    # OM-Emu takes no photos. Run just the camera's EXIF transfer with a fake control page at B+0x2000.
+    # The capture hook has already initialized ctrl[16] to 1 before the background worker sees it.
+    date = b'2026:12:14 12:34:56\0'.hex()
+    cases = [('off', 0, True, 6), ('on', 1, True, 0x44540006), ('bad-setting', 2, True, 6),
+             ('no-exif', 1, False, 1)]
+    spec = [{'name': name, 'pc': sym['a53_copy_exif'], 'stop': [sym['a53_copy_exif_done']], 'max': 1000,
+             'regs': {'a0': 'B+0x2000'},
+             'mem': [[sym['ex_blk'], '=B' if valid else '=0'], [sym['MF_CFG_DATE'], f'={enabled}'],
+                     ['B+0x12', '0600'], ['B+0xff9', date], ['B+0x2040', '=1'], ['B+0x2060', '00' * 20]],
+             'read': [['B+0x2040', 4], ['B+0x2060', 20]]} for name, enabled, valid, _ in cases]
+    result = run_ncall(emu, build, out / DATE_BACK, card0, 's1 ncall', spec)
+    if isinstance(result, str):
+        return DATE_BACK, errors + [result]
+    for name, _, valid, word in cases:
+        r = result[name]
+        if r['steps'] >= 1000 or r['mem'] != [struct.pack('<I', word).hex(), date if valid else '00' * 20]:
+            errors.append(f'{name}: incorrect date tag, orientation or DateTimeOriginal (out.json)')
+    return DATE_BACK, errors
+
+
+def run_display(emu, build, out, card0):
+    """Force the interleavings a normal boot in om-emu does not guarantee."""
+    d = out / DISPLAY
+    d.mkdir(parents=True, exist_ok=True)
+    symbols = d / 'symbols.json'
+    symbols.write_text(json.dumps(elf_symbols(build / 'p.elf')))
+    r = node(REPO / 'tools/test/display_startup.mjs', emu, build, symbols,
+             env={**os.environ, 'OM_EMU_MODEL': MODEL})
+    (d / 'display.log').write_text(r.stdout + r.stderr)
+    return DISPLAY, (r.stderr.splitlines() or ['see display.log']) if r.returncode else []
+
+
 def run_camera(emu, build, out):
     d = out / CAMERA
     d.mkdir(parents=True, exist_ok=True)
@@ -2886,7 +2946,8 @@ def run_hlyield(emu, build, out, card0):
 
 
 # Tests that call our code directly through run_ncall: name -> runner(emu, build, out, card0).
-DIRECT = {WB: run_wb, HL: run_hl, CROPEL: run_cropel, LIVE: run_livelook, CROPSAVE: run_cropsave, HLYIELD: run_hlyield}
+DIRECT = {WB: run_wb, HL: run_hl, CROPEL: run_cropel, LIVE: run_livelook, CROPSAVE: run_cropsave, HLYIELD: run_hlyield,
+          DISPLAY: run_display, DATE_BACK: run_date_back}
 
 
 def newest_looks():

@@ -1,0 +1,18 @@
+{
+  "base": "2.6",
+  "mode2Label": "EP1 LAB",
+  "chineseMenus": true,
+  "filmBox": true,
+  "focusZoom": true,
+  "softPeaking": true,
+  "omCard": true,
+  "ops": [
+    {
+      "block": 0,
+      "offset": "0x30d0a4",
+      "expect": "6a010000",
+      "asm": "fn-default.s",
+      "note": "Default Fn assignment when the camera initializes fresh settings"
+    }
+  ]
+}

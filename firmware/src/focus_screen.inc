@@ -125,7 +125,7 @@ fs_commit_level_entry_ready:
  jmp fs_commit_level
 .section .ext1,"ax"
 .balign 4
-fs_on: .long 0                    /* reset with section one; fs_arm is the only writer */
+fs_on: .long 0                    /* reset with section one; shutter or explicit overlay */
 .section .ext13,"ax"
  .macro FS_INC off
  mov (FS_D+\off),d0
@@ -555,16 +555,21 @@ fs_tft:
 fs_channel:
  mov d0,(4,sp)
  mov d0,(FS_D+24)
- /* Only drive custom HUD when this histogram tick matches the real hardware active channel! */
+ /* A histogram callback may outlive the display that requested it. Drop the
+  * entire tick before reading geometry or sampling pixels on the old panel. */
  call sdk_vsc_active_ch,[],0
- cmp 0,d0
- beq 529f
  mov (4,sp),d1
  cmp d1,d0
- bne 529f
+ bne fs_tick_out
  call ui_hud_tick,[d2,d3,a2,a3],36
-529:
- mov (4,sp),d0
+ /* The GUI can leave live view while a custom frame is being drawn. */
+ call fs_gate,[],0
+ cmp 1,d0
+ bne fs_leave_shooting
+ call sdk_vsc_active_ch,[],0
+ mov (4,sp),d1
+ cmp d1,d0
+ bne fs_tick_out
  clr d0
  call LOCK,[d2],8
  mov d0,(20,sp)
@@ -917,6 +922,15 @@ fs_captured_tile:
  mov d3,(24,sp)
  mov (USCLK),d0
  mov d0,(FB_PAINT_START)
+ .ifdef OM3_A53_BENCH
+ /* Snapshot the hint into the cache key. A toggle during a draw will
+  * invalidate that page on reuse without racing DISPLAY's cache writes. */
+ mov d2,d0
+ and 31,d0
+ call fb_date_state,[],0
+ asl FB_DATE_SHIFT,d0
+ or d0,d2
+ .endif
  mov FB_CACHE,a2
  mov (FB_PAGES),d0
  cmp d0,d3

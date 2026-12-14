@@ -55,6 +55,31 @@ fb_vsc_ch_safe:
  clr d0
  ret [],0
 
+/* MENU, playback and movie mode can submit their first frame before the GUI
+ * poll releases the previous HUD. Let stock submit both addresses and enables
+ * immediately. Keep the darkroom's own RecView, as in sdk_surface_priority.
+ * Inline at the two stock sites: no call slot, preserve d1 and the stock args. */
+ .macro FB_REQUIRE_LIVE tmp, review, stock
+ movbu (UI_PSW),\tmp
+ cmp 2,\tmp
+ bne \stock
+ movhu (LG_GUI),\tmp
+ cmp 0x0801,\tmp
+ beq .Lfb_live\@
+ .ifdef OM3_A53_BENCH
+ mov (A53_PROG),\review
+ cmp 0,\review
+ beq \stock
+ mov (CC_REVIEW),\review
+ add -1,\review
+ cmp \review,\tmp
+ bne \stock
+ .else
+ bra \stock
+ .endif
+.Lfb_live\@:
+ .endm
+
 /* Root Gate 1: intercepts the ONLY OSD1/2/3 DMASADR writer (`0x60210f94` @ `0x60211083`) in the 33 MB firmware.
  * While FB_OSD_CHANNEL owns `ch = (8,sp)`, stock's OSD1 canvas NEVER touches hardware register `+0x39c` (zero 1-frame flash!),
  * stock's latest buffer address is tracked in RIM_BASE for clean exit to MENU/PLAYBACK, and OSD2/OSD3 stay hardware-disabled. */
@@ -68,6 +93,7 @@ vsc_osd_adr_entry:
  mov (8,sp),d3                       /* d3 = channel (0=HDMI, 1=EVF, 2=TFT) */
  cmp d3,d0
  bne 9f
+ FB_REQUIRE_LIVE d3,d0,9f
  /* CRITICAL SILICON FIX: If stock commit is shutting down ALL 6 planes (d1==0 and osd[0..2]==0),
   * NEVER force `or 4, d1`! Fall through to stock commit so vsc_set_dmaen(ch, 0) runs cleanly! */
  cmp 0,d1
@@ -175,7 +201,14 @@ vsc_dma_entry:
  beq vsc_dma_stock_cont
  cmp d2,d0
  bne vsc_dma_stock_cont
+ FB_REQUIRE_LIVE d3,d2,.Lfb_stock_takeover
  jmp fb_rim_mask
+.Lfb_stock_takeover:
+ /* This commit supersedes the shooting mask. Revoke it here, before a
+  * delayed fb_osd_restore can OR old planes into the new stock frame.
+  * Keep RIM_CH for guarded canvas and palette cleanup on the GUI task. */
+ clr d2
+ mov d2,(FB_OSD_CHANNEL)
 vsc_dma_stock_cont:
  mov d0,d3
  asl2 d3
@@ -466,13 +499,18 @@ fb_rim_release:
  mov (0x60,a3),d0
  mov d0,d1
  and -5,d1
+ cmp d1,d0
+ beq 21f                             /* already off: only detach our canvas */
  cmp 0,d1
  beq 21f                             /* NEVER momentarily write 0x00 to DMAEN if OSD1 was the only active plane! */
  mov d1,(0x60,a3)
 21:
- mov (RIM_BASE),d0
- mov d0,(0x39c,a3)
- /* Re-enable OSD1 (bit 0x04) immediately after restoring RIM_BASE so stock OSD1 is NEVER left off! */
+ mov (RIM_BASE),d1
+ mov d1,(0x39c,a3)
+ /* Re-enable OSD1 only if we just turned it off. Stock may have disabled
+  * the plane without supplying a new canvas. */
+ btst 4,d0
+ beq 2f
  mov (0x60,a3),d0
  or 4,d0
  mov d0,(0x60,a3)

@@ -56,10 +56,10 @@ describe('OM-3 profile bank', () => {
     expect(b.flat().filter(Boolean)).toHaveLength(20);
     expect(validateBank(b)).toEqual([]);
     expect(b.map((r) => r.map((l) => l!.name))).toEqual([
-      ['Portra 400', 'Portra 160', 'Portra 800', 'Gold 200', 'ColorPlus 200'],
+      ['Portra 400', 'Portra 160', 'Portra 800', 'Gold 200', 'Ultramax 400'],
       ['Ektar 100', 'Ektachrome E100', 'Kodachrome 64', 'CineStill 800T', 'Velvia 50'],
-      ['Provia 100F', 'Pro 400H', 'Pro 160S', 'NPS 160', 'NHG II 800'],
-      ['Superia 400', 'Fuji C200', 'Fujifilm 200', 'Fujifilm 400', 'Natura 1600'],
+      ['Provia 100F', 'Pro 400H', 'Pro 160S', 'Reala Ace', 'NHG II 800'],
+      ['Superia 400', 'Fuji C200', 'Eterna', 'Instax Mini', 'Natura 1600'],
     ]);
     expect(b[0][0]!.origin).toBe('film:Portra 400');
     expect(filmByName('Fuji 400H')!.name).toBe('Pro 400H');   // renamed films keep older looks' film
@@ -173,7 +173,7 @@ describe('OM-3 profile bank', () => {
     const dir = mkdtempSync(join(tmpdir(), 'om3-'));
     for (const [i, b] of [defaultBank(LIB, fromLibrary), randomBank(7), randomBank(8), emptyBank()].entries()) {
       writeFileSync(join(dir, `in${i}.json`), JSON.stringify(pyJson(b)));
-      execFileSync('python3', ['-I', MK, join(dir, `in${i}.json`), join(dir, `out${i}.bin`)]);
+      execFileSync(process.platform === 'win32' ? 'python' : 'python3', ['-I', MK, join(dir, `in${i}.json`), join(dir, `out${i}.bin`)]);
       expect(hex(profilesBin(b, 22, false))).toBe(hex(new Uint8Array(readFileSync(join(dir, `out${i}.bin`)))));
     }
   });
@@ -190,7 +190,7 @@ describe('OM-3 profile bank', () => {
       const back = readProfiles(profilesBin([[l]], 22, false))[0][0]!;
       expect(back.hue).toEqual(l.hue); expect(back.tone).toEqual(l.tone); expect(back.advice.contrast).toBe(f.contrast);
       expect(back.advice.sharpness).toBe(f.sharp); expect(f.sharp).toBeGreaterThan(-5);   // v0.22 Sharp, never Off
-      expect(l.effect).toBeNull(); expect(l.art_effect).toBe('off'); expect(back.film_grain).toBe(f.film_grain);
+      expect(l.effect).toEqual(f.effect ?? null); expect(l.art_effect).toBe('off'); expect(back.film_grain).toBe(f.film_grain);
     }
     expect(new Set(FILMS.map((f) => f.film)).size).toBe(FILMS.length);   // one look per film
     expect(filmByName('Portra 400 PV')?.name).toBe('Portra 400');        // older names map to their film

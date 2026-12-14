@@ -32,7 +32,7 @@ PY
 fi
 
 build="$work/build"
-name="nostalgia-$version"
+name="Nostalgia-OM3-$version"
 bundle="$work/$name"
 release="$bundle/releases/$version"
 mkdir -p "$release" "$bundle/firmware"

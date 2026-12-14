@@ -20,7 +20,7 @@
  *      `a53_job_ready = 1`. Camera's own stock photo saves normally!
  *   3. Background task (`lg_wk` -> `a53_bg_poll`, ~500 ms after capture, OFF
  *      shutter task -> ZERO watchdog risk!):
- *      - Loads A53BENCH.DAT (<= 64 KiB) into Pool-3 cached +0x02be0000 (ZERO
+ *      - Loads A53BENCH.DAT (<= 96 KiB) into Pool-3 cached +0x02be0000 (ZERO
  *        .ext13 buffer bloat, ZERO cache overlap with JPEG output at +0x02000000!).
  *      - Boots Cortex-A53 Compute-Only (cmd=1, NO Wi-Fi).
  *      - Runs native 64-bit `a53raw64` on MN CPU 1 RPC over Port 14 -> renders
@@ -986,6 +986,7 @@ a53_bg_poll:
  mov d0,a0
  add A53_CTRL_OFF,a0                /* a0 = pool3_uc + 0x01fff000 */
  mov a0,(20,sp)                     /* save ctrl_uc for live progress polling */
+a53_copy_exif:
  mov (ex_blk),a1
  cmp 0x60000000,a1
  bcs 5f
@@ -1012,7 +1013,14 @@ a53_bg_poll:
  or d2,d1
  mov d1,(28,a0)                     /* ctrl[7] = (blB << 16) | blGb */
  movhu (0x0012,a1),d1               /* live camera EXIF Orientation (0x0112: 1/3/6/8) */
- mov d1,(64,a0)                     /* ctrl[16] = Orientation */
+ /* Older A53 engines read only the low half. The capture hook resets the
+  * entire word to 1 each shot, so missing EXIF cannot reuse a date tag. */
+ mov (MF_CFG_DATE),d2
+ cmp 1,d2
+ bne 50f
+ or 0x44540000,d1                   /* "DT" = expose date on physical film */
+50:
+ mov d1,(64,a0)                     /* ctrl[16] = date tag | Orientation */
  /* Copy live camera ExposureTime, FNumber, FocalLength, ISO, DateTimeOriginal & LensModel! */
  mov (0x1038,a1),d1; mov d1,(68,a0) /* ctrl[17] = ExposureTime num */
  mov (0x103c,a1),d1; mov d1,(72,a0) /* ctrl[18] = ExposureTime den */
@@ -1037,6 +1045,7 @@ a53_bg_poll:
  inc a2; inc a3; add -1,d2; bne 52b
  mov A53_DIAG_UC,a3                 /* restore a3 = A53_DIAG_UC! */
 5:
+a53_copy_exif_done:
  /* Build instant 320x240 YC422 real-photo latent map from Pool-3 BAYER12 (~6 ms!)
   * so darkroom silver-halide noise follows the EXACT photo distribution from 8% onward! */
  mov (20,sp),a0

@@ -97,7 +97,7 @@ async fn pick_bundle_zip(app: AppHandle) -> Result<Option<String>, String> {
     let picked = app
         .dialog()
         .file()
-        .set_title("选择 Nostalgia 固件套件（nostalgia-*.zip）")
+        .set_title("选择 Nostalgia 固件套件（Nostalgia-OM3-*.zip）")
         .add_filter("Nostalgia 固件套件 (*.zip)", &["zip", "ZIP"])
         .blocking_pick_file();
     Ok(picked

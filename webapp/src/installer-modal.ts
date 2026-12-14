@@ -1,4 +1,8 @@
-// Integrated OM-3 firmware installer & stock 1.1 restore workspace tab for LookLab desktop (Tauri).
+// The E068 patcher runs entirely locally in both the web and desktop builds.
+import { mountEp1 } from './ep1-installer';
+import './ep1.css';
+
+export const isEp1 = () => document.querySelector<HTMLSelectElement>('#camera-target')?.value === 'E068';
 import { invoke } from '@tauri-apps/api/core';
 import { listen, type UnlistenFn } from '@tauri-apps/api/event';
 
@@ -83,6 +87,21 @@ export function initInstallerTabs(onLicenses?: () => void): void {
   const view = document.getElementById('installer-view');
   if (!tabsNav || !view) return;
 
+  const camera = document.querySelector<HTMLSelectElement>('#camera-target')!;
+  try { if (localStorage.getItem('looklab.camera') === 'E068') camera.value = 'E068'; } catch {}
+  const ep = document.createElement('div');
+  const syncCamera = () => {
+    const ep1 = isEp1();
+    document.body.dataset.camera = camera.value;
+    ep.hidden = !ep1;
+    const om = view.querySelector<HTMLElement>('[data-om3-workspace]');
+    if (om) om.hidden = ep1;
+  };
+  camera.onchange = () => {
+    try { localStorage.setItem('looklab.camera',camera.value); } catch {}
+    syncCamera();
+  };
+  syncCamera();
   tabsNav.hidden = false;
   document.body.dataset.appTab = 'darkroom';
 
@@ -126,6 +145,7 @@ export function initInstallerTabs(onLicenses?: () => void): void {
   const q = <T extends HTMLElement>(sel: string) => view.querySelector(sel) as T;
 
   const updateTabButtons = () => {
+    camera.disabled = state.busy;
     tabsNav.querySelectorAll<HTMLButtonElement>('[data-app-tab]').forEach((btn) => {
       const active = btn.dataset.appTab === state.tab;
       btn.classList.toggle('active', active);
@@ -315,14 +335,14 @@ export function initInstallerTabs(onLicenses?: () => void): void {
     }
     mounted = true;
     view.innerHTML = `
-      <div class="fw-inst-container">
+      <div class="fw-inst-container" data-om3-workspace>
         <header class="fw-page-head">
           <h2>OM-3 固件安装与恢复</h2>
         </header>
 
         ${!isTauri ? `
         <div class="fw-web-notice">
-          浏览器模式无法写卡，请使用桌面版 <code>LookLab-windows-x64.exe</code>。
+          浏览器模式无法写卡，请使用桌面版 <code>LookLab Windows x64</code>。
           <a href="https://github.com/SengokuCola/Nostalgia-OM/releases" target="_blank" rel="noopener">前往下载</a>
         </div>` : ''}
 
@@ -338,7 +358,7 @@ export function initInstallerTabs(onLicenses?: () => void): void {
             <span class="fw-meta" data-release-meta></span>
           </div>
           <div class="fw-missing hidden" data-bundle-missing>
-            <span>请选择 <code>nostalgia-*.zip</code> 或固件目录</span>
+            <span>请选择 <code>Nostalgia-OM3-*.zip</code> 或固件目录</span>
             <div class="fw-btn-group">
               <button type="button" class="fw-btn" data-pick-bundle-zip>选择 .zip 套件…</button>
               <button type="button" class="fw-btn" data-pick-bundle>选择目录…</button>
@@ -411,6 +431,9 @@ export function initInstallerTabs(onLicenses?: () => void): void {
       </div>
     `;
 
+    view.append(ep);
+    mountEp1(ep, pending => { state.busy = pending; updateTabButtons(); });
+    syncCamera();
     view.querySelectorAll<HTMLButtonElement>('[data-mode-btn]').forEach((b) => {
       b.onclick = () => {
         state.mode = (b.dataset.modeBtn as 'install' | 'restore') ?? 'install';

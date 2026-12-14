@@ -83,7 +83,7 @@ export function makePhysicalLook(stockId: string, overrides?: Partial<PhysicalPa
 }
 
 /** Pack OM3MOD/PHYS.BIN + per-slot P{00..19}.Y33 (OM4H hardware-ISP bundles) for all physical rolls in `bank`. */
-export function buildPhysicalCardFiles(looksBin: Uint8Array, bank: Bank): CardFile[] {
+export function buildPhysicalCardFiles(looksBin: Uint8Array, bank: Bank, ep1 = false): CardFile[] {
   if (looksBin.length < 1632 || String.fromCharCode(...looksBin.subarray(0, 4)) !== 'OM3P') {
     throw new Error('PHYS.BIN needs a v1 LOOKS.BIN');
   }
@@ -124,10 +124,10 @@ export function buildPhysicalCardFiles(looksBin: Uint8Array, bank: Bank): CardFi
 
     const negMidDens = getStockMidDens(spec.id);
     const y33 = bakeHardwareIspBundle(p, j);
-    const phf = bakeA53StockPack(p);
+    const phf = ep1 ? null : bakeA53StockPack(p);
     const jj = String(j).padStart(2, '0');
     files.push({ name: `P${jj}.Y33`, data: y33 });
-    files.push({ name: `P${jj}.PHF`, data: phf });
+    if (phf) files.push({ name: `P${jj}.PHF`, data: phf });
 
     const flags =
       (p.autoExposure ? 0x01 : 0) |
@@ -155,7 +155,7 @@ export function buildPhysicalCardFiles(looksBin: Uint8Array, bank: Bank): CardFi
     dv.setUint16(e + 26, Math.round(negMidDens[0] * 1000), true);
     dv.setUint16(e + 28, Math.round(negMidDens[1] * 1000), true);
     dv.setUint16(e + 30, Math.round(negMidDens[2] * 1000), true);
-    dv.setUint32(e + 32, crc32(phf), true); // A53 multi-roll P{jj}.PHF CRC-32
+    if (phf) dv.setUint32(e + 32, crc32(phf), true); // A53 multi-roll P{jj}.PHF CRC-32
     dv.setUint32(e + 40, crc32(y33), true);
   }
 
@@ -170,6 +170,7 @@ export async function buildPhysicalCardFilesAsync(
   looksBin: Uint8Array,
   bank: Bank,
   onProgress?: (done: number, total: number, name: string) => void,
+  ep1 = false,
 ): Promise<CardFile[]> {
   if (looksBin.length < 1632 || String.fromCharCode(...looksBin.subarray(0, 4)) !== 'OM3P') {
     throw new Error('PHYS.BIN needs a v1 LOOKS.BIN');
@@ -186,9 +187,9 @@ export async function buildPhysicalCardFilesAsync(
     onProgress?.(i + 1, total, look.name || `FILM ${j + 1}`);
     await new Promise<void>((r) => setTimeout(r, 0));
     bakeHardwareIspBundle(look.physical!, j);
-    bakeA53StockPack(look.physical!);
+    if (!ep1) bakeA53StockPack(look.physical!);
   }
-  return buildPhysicalCardFiles(looksBin, bank);
+  return buildPhysicalCardFiles(looksBin, bank, ep1);
 }
 
 /** Parse and verify an OM3MOD/PHYS.BIN binary image back into per-slot PhysicalParams (or null for standard slots). */

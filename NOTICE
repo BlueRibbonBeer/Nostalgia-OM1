@@ -60,3 +60,8 @@ was fitted to RGB light scans of three negatives photographed and scanned by Dha
 (https://github.com/DhaliwalX/gold200-dataset). This derived numeric calibration is provided
 under CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). The print response uses
 fixed neutral viewing anchors.
+
+E-P1 support includes the BODY 2.6 patch recipe adapted from Ilia/pen-ep-mods
+(MIT, Copyright 2026 Ilia Mogilevsky). The recipe and E-P1 font notices are
+shown in LookLab under the E-P1 installer and included in the offline kit.
+See webapp/src/EP1-MIT.txt and firmware/src/ep1/OFL.txt in the source tree.

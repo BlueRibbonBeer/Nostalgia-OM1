@@ -565,7 +565,7 @@ pub fn extract_bundle_zip(zip_path: &Path) -> Result<PathBuf, String> {
 
     let root = find_release_root_in_dir(&cache_dir).ok_or_else(|| {
         let _ = fs::remove_dir_all(&cache_dir);
-        "该 .zip 文件中未找到 releases/<版本>/patch.json，请选择 Release 页面下载的 nostalgia-*.zip 套件。".to_string()
+        "该 .zip 文件中未找到 releases/<版本>/patch.json，请选择 Release 页面下载的 Nostalgia-OM3-*.zip 套件。".to_string()
     })?;
     let _ = fs::write(&marker, b"ok");
     Ok(root)
@@ -579,7 +579,7 @@ pub fn resolve_bundle_path(path: &Path) -> Result<(PathBuf, String), String> {
             .map(|e| e.eq_ignore_ascii_case("zip"))
             .unwrap_or(false);
         if !is_zip {
-            return Err("仅支持选择 nostalgia-*.zip 套件文件或解压后的文件夹。".to_string());
+            return Err("仅支持选择 Nostalgia-OM3-*.zip 套件文件或解压后的文件夹。".to_string());
         }
         let root = extract_bundle_zip(path)?;
         return Ok((root, path.to_string_lossy().to_string()));
@@ -590,7 +590,7 @@ pub fn resolve_bundle_path(path: &Path) -> Result<(PathBuf, String), String> {
             return Ok((root, display));
         }
     }
-    Err("所选文件或目录中未找到 releases/<版本>/patch.json，请选择 nostalgia-*.zip 套件或解压后的 nostalgia 文件夹。".to_string())
+    Err("所选文件或目录中未找到 releases/<版本>/patch.json，请选择 Nostalgia-OM3-*.zip 套件或解压后的 nostalgia 文件夹。".to_string())
 }
 
 pub fn discover_bundle_root() -> Option<(PathBuf, String)> {
@@ -625,7 +625,7 @@ pub fn discover_bundle_root() -> Option<(PathBuf, String)> {
         }
     }
 
-    // Fallback: auto-discover nostalgia-*.zip in program folder, cwd, or Downloads
+    // Fallback: auto-discover Nostalgia-OM3-*.zip in program folder, cwd, or Downloads
     for dir in zip_scan_dirs {
         let Ok(entries) = fs::read_dir(&dir) else {
             continue;
@@ -641,7 +641,10 @@ pub fn discover_bundle_root() -> Option<(PathBuf, String)> {
                         .unwrap_or(false)
                     && p.file_name()
                         .and_then(|n| n.to_str())
-                        .map(|n| n.to_ascii_lowercase().starts_with("nostalgia"))
+                        .map(|n| {
+                            let name = n.to_ascii_lowercase();
+                            name.starts_with("nostalgia-v") || name.starts_with("nostalgia-om3-v")
+                        })
                         .unwrap_or(false)
             })
             .collect();
@@ -649,13 +652,17 @@ pub fn discover_bundle_root() -> Option<(PathBuf, String)> {
             let ka = a
                 .file_stem()
                 .and_then(|s| s.to_str())
-                .map(|s| s.trim_start_matches("nostalgia-"))
-                .map(version_key);
+                .map(|s| {
+                    let name = s.to_ascii_lowercase();
+                    version_key(name.trim_start_matches("nostalgia-om3-").trim_start_matches("nostalgia-"))
+                });
             let kb = b
                 .file_stem()
                 .and_then(|s| s.to_str())
-                .map(|s| s.trim_start_matches("nostalgia-"))
-                .map(version_key);
+                .map(|s| {
+                    let name = s.to_ascii_lowercase();
+                    version_key(name.trim_start_matches("nostalgia-om3-").trim_start_matches("nostalgia-"))
+                });
             kb.cmp(&ka).then_with(|| b.cmp(a))
         });
         for zp in zips {

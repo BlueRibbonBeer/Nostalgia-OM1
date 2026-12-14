@@ -3,7 +3,8 @@ import { readFile } from 'node:fs/promises';
 const escapeHtml = text => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 const documents = [
   ['使用指南', '../docs/USING.md'],
-  ['安装', '../docs/INSTALL.md'],
+  ['E-P1 安装与胶卷', '../docs/EP1.md'],
+  ['OM-3 安装', '../docs/INSTALL.md'],
   ['常见问题', '../docs/FAQ.md'],
   ['样片来源', 'public/samples/CREDITS.md'],
   ['许可与署名', 'public/NOTICE'],

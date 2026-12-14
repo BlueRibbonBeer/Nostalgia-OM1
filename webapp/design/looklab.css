@@ -900,7 +900,7 @@ body[data-mode="physical"] .deck > :is(.tone-head, .dial-bank, #editor) {
 .mast .app-tab:disabled { opacity: 0.45; cursor: not-allowed; }
 
 .mast .desktop-help-btn { display: none; margin-left: auto; }
-body[data-app-tab="installer"] .mast > :not(.app-tabs):not(.desktop-help-btn):not(dialog) { display: none !important; }
+body[data-app-tab="installer"] .mast > :not(.app-tabs):not(#camera-target):not(.desktop-help-btn):not(dialog) { display: none !important; }
 body[data-app-tab="installer"] .mast > .desktop-help-btn { display: inline-flex !important; align-items: center; }
 body[data-app-tab="installer"] main { display: none !important; }
 
@@ -1087,4 +1087,12 @@ dialog.desktop-help-dlg::backdrop { background: rgba(0, 0, 0, 0.62); backdrop-fi
 .current-box.is-expanded .current-rolls-strip .roll-row {
   width: auto;
   flex: none;
+}
+
+#camera-target { width: 90px; flex: none; background: #2a2c28; color: var(--type); border: 1px solid #66675f; border-radius: 4px; padding: 6px 8px; font-weight: 600; }
+#camera-target:focus-visible { outline: 2px solid var(--accent); }
+body[data-camera="E068"] #camera-target { color: #f4b25c; border-color: #a9834d; }
+.fw-inst-container[hidden] { display: none !important; }
+@media (min-width:860px) and (max-width:1140px) {
+  .mast { height: auto; min-height: 50px; flex-wrap: wrap; padding-block: 6px; }
 }

@@ -9,7 +9,7 @@ import { toneModelData } from '../scripts/library.mjs';
 
 const ROOT = join(__dirname, '..', '..');
 const TONE_PY = join(ROOT, 'tools/ep7_tone.py');
-const python = ['.venv/bin/python', 'python3'].map((p) => (p.startsWith('.') ? join(ROOT, p) : p))
+const python = ['.venv/bin/python', process.platform === 'win32' ? 'python' : 'python3'].map((p) => (p.startsWith('.') ? join(ROOT, p) : p))
   .find((p) => { try { execFileSync(p, ['-c', '0']); return true; } catch { return false; } });
 
 function rng(seed: number) {

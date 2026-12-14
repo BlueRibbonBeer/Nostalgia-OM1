@@ -77,6 +77,7 @@ static uint32_t g_exp_n = 0, g_exp_d = 0;
 static uint32_t g_fn_n  = 0, g_fn_d  = 0;
 static uint32_t g_fl_n  = 0, g_fl_d  = 0;
 static uint16_t g_iso   = 0;
+static int      g_date_back; /* Enabled only for a live, tagged physical capture. */
 static char     g_dt[20]   = "2026:11:30 12:00:00";
 static char     g_lens[32] = "";
 
@@ -568,6 +569,8 @@ static int str_eq(const char *a, const char *b) {
 #define STRIP_PAD_H  (STRIP_H + 2 * MTF_PAD) /* 32 */
 #define HALF_W       (OUT_W / 2)          /* 2592 */
 #define HALF_SH      (STRIP_H / 2)        /* 8 */
+
+#include "date_back.h"
 
 /* 1/4-res & 1/8-res Full-Frame Pyramid Dimensions (exact LookLab Eberhard + MTF Skirt!) */
 #define Q4_W         (OUT_W / 4)          /* 1296 */
@@ -4565,6 +4568,10 @@ static void run_worker(void *arg) {
         t23 += now_us() - s;
 #endif
 
+        /* Expose the date once, before the thumbnail, darkroom preview and JPEG diverge. */
+        if (g_date_back)
+            date_back_strip(ws->pY, ws->pCb, ws->pCr, y, g_dt, g_ori);
+
         /* Subsample 160x120 thumbnail row if a thumbnail row falls inside [y .. y+15] (lock-free!) */
         int ty = (y * TH_H + OUT_H - 1) / OUT_H;
         if (ty < TH_H) {
@@ -4784,7 +4791,8 @@ int c_main(int argc, char **argv) {
                             validate_and_accept_pack_buf(card_pack_buf, pk_len);
                             slot_idx = u0[15];
                         }
-                        uint32_t ori_v = u0[16] & 0xffffu;
+                        uint32_t orientation_word = u0[16];
+                        uint32_t ori_v = orientation_word & 0xffffu;
                         if (ori_v == 1u || ori_v == 3u || ori_v == 6u || ori_v == 8u) {
                             g_ori = (uint16_t)ori_v;
                         }
@@ -4797,6 +4805,9 @@ int c_main(int argc, char **argv) {
                         if (cb[96] >= '2' && cb[96] <= '9' && cb[100] == ':') {
                             for (int k = 0; k < 19; k++) g_dt[k] = (char)cb[96 + k];
                             g_dt[19] = '\0';
+                            /* Older firmware writes only Orientation. Never stamp the
+                             * built-in test timestamp or a legacy benchmark frame. */
+                            g_date_back = (orientation_word >> 16) == 0x4454u && slot_idx < 20u;
                         }
                         if (cb[116] >= 0x20 && cb[116] <= 0x7e) {
                             for (int k = 0; k < 31; k++) g_lens[k] = (char)cb[116 + k];

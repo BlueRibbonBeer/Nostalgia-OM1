@@ -4,6 +4,32 @@ What changed in each version of Caduceus for OM-3, newest first. To install or u
 [install guide](docs/INSTALL.md). When you update, always copy the new `GUIDES.BIN` with the firmware, and keep your
 `LOOKS.BIN`, `EDITS.BIN` and `BUNDLES.BIN` (from v0.29 only the firmware: the rest is built in or kept in the camera).
 
+## Nostalgia-OM v0.8.0 - 2026-12-14
+
+**双机型预发布。请先核对机型，再下载对应工具。** 两款相机可以共用胶卷配方，升级文件不能互换。固件由用户在本机生成，下载包不含原厂镜像。
+
+| 机型 | 选择的文件 | 需要的底版 | 生成的升级文件 |
+| --- | --- | --- | --- |
+| OM SYSTEM OM-3 · Beta | `Nostalgia-OM3-v0.8.0.zip` | OM-3 原厂 1.1 | `DCOLYMP/E1479999.BIN` |
+| Olympus PEN E-P1 · Alpha | `Nostalgia-EP1-v0.8.0-Alpha.zip`，解压后打开 `E-P1.html` | E-P1 原厂 1.4 或 pen-ep-mods BODY 2.6 | `DCOLYMP/E0689999.BIN` |
+
+### OM-3 · 日期后背
+
+- 选中带彩虹条的物理卷，短按 **INFO** 切换日期后背，按 OK 确认。默认关闭，换卷和重启后保留。琥珀色七段数字按拍摄日期印入 JPEG 右下角，横竖拍自动转向。请配套更新 `GUIDES.BIN` 和 `A53BENCH.DAT`。
+- 调整自定义取景显示启动时机，首次半按快门启用，改善进入菜单与回放时的画面切换。
+
+### E-P1 · 首次预发布
+
+- 新增 Fn 胶卷盒、简繁中文菜单、左键放大对焦、峰值和斑马纹。将 Fn 指派为「影像模式」，按 Fn 浏览 20 卷，按 OK 装卷，按 MENU 取消。
+- 兼容 OM3MOD 胶卷包。物理卷通过 Y33 近似转换，不支持 OM-3 的 81 波段显影和日期后背。[使用指南](https://github.com/SengokuCola/Nostalgia-OM/blob/v0.8.0/docs/EP1.md) · [上游 pen-ep-mods 2.6](https://github.com/Ilia/pen-ep-mods/releases/tag/e-p1-v2.6)
+
+### LookLab · 双机型
+
+- [在线暗房](https://sengokucola.github.io/Nostalgia-OM/looklab/) 和 `LookLab-v0.8.0-Windows-x64.exe` 新增机型选择。E-P1 安装工具已内置，可直接选择底版生成刷机包。OM-3 桌面安装请另选 OM-3 ZIP。
+- E-P1 专用导出仅保留所需配方和 Y33。双机共用胶卷卡请选择 OM-3 导出。修复较大的暗房引擎在导出时被遗漏的问题。
+
+**测试范围**　日期后背已通过模拟器和 RAW 样片测试，E-P1 已校验两种底版生成的镜像一致。日期后背和 E-P1 本版读卡、拍摄、保存、关机记忆仍待真机验证。OM-3 仍有旧版的启动段加载顺序告警及部分选卷回归测试失败。非官方固件有导致相机无法启动的风险，请备份设置和卡上文件，避免混用两种升级包。降级可能重置自定义设置。
+
 ## Nostalgia-OM v0.7.1 - 2026-12-05
 
 - **默认显示风格调整为原厂标准配色**：

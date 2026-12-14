@@ -83,8 +83,8 @@ class TestOm3SdkPure(unittest.TestCase):
         self.assertEqual(OM3U_SLOT.cached_addr, 0x6295a700)
         self.assertEqual(OM3I_SLOT.cached_addr, 0x6295c700)
         self.assertEqual(OM3M_SLOT.cached_addr, 0x6295c800)
-        self.assertEqual(OM3M_SLOT.version, 12)
-        self.assertEqual(OM3M_SLOT.length, 88)
+        self.assertEqual(OM3M_SLOT.version, 13)
+        self.assertEqual(OM3M_SLOT.length, 92)
         self.assertEqual(OM3S_SLOT.cached_addr, 0x6295d700)
         # Verify ALL 7 Store M tail blocks are strictly non-overlapping and within 256 KiB Store M
         ordered = sorted(ALL_STORE_M_SLOTS, key=lambda s: s.offset_in_m)

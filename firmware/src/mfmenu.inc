@@ -18,8 +18,8 @@
  .set MF_C, 0x6295c800            /* M image 0x62920700 + 0x3C100 */
  .set MF_U, 0xa295c800
  .set MF_MAGIC, 0x4d334d4f        /* "OM3M" */
- .set MF_VER, 12
- .set MF_LEN, 88                  /* +0..+48 settings, +52..+68 shift snap, +72 filmen, +76 prev_fam(897), +80 prev_pm(111), +84 last_slot(1..20) */
+ .set MF_VER, 13
+ .set MF_LEN, 92                  /* +0..+48 settings, +52..+68 shift snap, +72 filmen, +76 prev_fam(897), +80 prev_pm(111), +84 last_slot(1..20), +88 date back */
 
  .set ST_MF_SPLIT, 0x7f70         /* "分像对焦" */
  .set ST_MF_OFS,   0x7f71         /* "合焦微调" */

@@ -45,5 +45,49 @@ class SourceDigest(unittest.TestCase):
         self.assertEqual(before, source_digest(REPO))
 
 
+class ModelSources(unittest.TestCase):
+    shared = {'firmware/VERSION', 'firmware/build.py', 'firmware/oe_container.py', 'firmware/provenance.py'}
+    ep1 = {'firmware/ep1.mjs', 'firmware/ep1_container.mjs', 'firmware/ep1_patch.mjs',
+           'firmware/src/ep1/patches.json', 'firmware/src/ep1/sub/menu.s', 'webapp/src/data/camera-labels.json'}
+    om3 = {'firmware/src/editor.s', 'card/mklabels.py', 'research/sunlit-foliage/make_tables.py'}
+
+    def setUp(self):
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.repo = Path(directory.name)
+        for name in self.shared | self.ep1 | self.om3 | {'firmware/src/ep1/__pycache__/ignored.pyc'}:
+            path = self.repo / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(b'original')
+
+    def test_model_file_sets(self):
+        def names(model):
+            return {p.relative_to(self.repo).as_posix() for p in source_files(self.repo, model)}
+        self.assertEqual(names('E068'), self.shared | self.ep1)
+        self.assertEqual(names('E147'), self.shared | self.om3)
+        self.assertEqual(source_digest(self.repo), source_digest(self.repo, 'E147'))
+        with self.assertRaises(ValueError):
+            source_digest(self.repo, 'unknown')
+
+    def test_model_digest_isolation(self):
+        for name in sorted(self.shared | self.ep1 | self.om3):
+            with self.subTest(name=name):
+                e068 = source_digest(self.repo, 'E068')
+                e147 = source_digest(self.repo, 'E147')
+                (self.repo / name).write_bytes(b'edit')
+                self.assertEqual(e068 != source_digest(self.repo, 'E068'), name not in self.om3)
+                self.assertEqual(e147 != source_digest(self.repo, 'E147'), name not in self.ep1)
+
+    def test_ep1_checkout_matches_export(self):
+        files = source_files(REPO, 'E068')
+        self.assertTrue(any(p.suffix == '.s' for p in files))
+        with tempfile.TemporaryDirectory() as tmp:
+            for path in files:
+                dest = Path(tmp) / path.relative_to(REPO)
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(path, dest)
+            self.assertEqual(source_digest(tmp, 'E068'), source_digest(REPO, 'E068'))
+
+
 if __name__ == '__main__':
     unittest.main()

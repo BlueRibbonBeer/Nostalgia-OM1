@@ -9,6 +9,9 @@ Repeated application is a no-op; unexpected edits/base revisions are refused.
 Hashes normalize CRLF to LF for Windows checkouts. Review/regenerate the overlay
 when upgrading upstream; do not silently bypass the check.
 
+The [dual-model lab](dual/README.md) runs this E147 Player alongside E068
+firmware probes. Its E-P1 device models stay in separate worker processes.
+
 ## Evidence and limits
 
 | Camera evidence | Test/model consequence | Not established |

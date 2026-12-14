@@ -38,7 +38,7 @@ OM3C_SLOT = StoreSlot('Per-Mode Film Choices',       b'OM3C', 0x3B000, version=2
 OM3R_SLOT = StoreSlot('RGB Curves Live & Per-Mode',  b'OM3R', 0x3B100, version=2,  length=3348)
 OM3K_SLOT = StoreSlot('Cached CURVES.BIN Copy',      b'OM3K', 0x3BE20, version=1,  length=432)
 OM3I_SLOT = StoreSlot('Screen Info Masks',           b'OM3I', 0x3C000, version=1,  length=40)
-OM3M_SLOT = StoreSlot('Custom Menu & UI Config',     b'OM3M', 0x3C100, version=12, length=88)
+OM3M_SLOT = StoreSlot('Custom Menu & UI Config',     b'OM3M', 0x3C100, version=13, length=92)
 OM3S_SLOT = StoreSlot('Per-Mode Full COLOR Sets',    b'OM3S', 0x3D000, version=1,  length=12288)
 
 ALL_STORE_M_SLOTS: tuple[StoreSlot, ...] = (
