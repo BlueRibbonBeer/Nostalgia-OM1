@@ -132,7 +132,7 @@ jobs:
 
   build-looklab:
     name: Build LookLab (Windows x64 portable exe)
-    if: github.event_name == 'push' && github.repository == 'SengokuCola/Nostalgia-OM'
+    if: github.repository == 'SengokuCola/Nostalgia-OM'
     runs-on: windows-2022
     timeout-minutes: 40
     defaults:

@@ -75,14 +75,10 @@ interface LookLabView {
 }
 let view: LookLabView = {};
 const sampleUrl = (id: string) => view.sampleUrl?.(id) ?? `${import.meta.env.BASE_URL}samples/${id}.jpg?v=${SAMPLE_REV}`;
-const USER_RAW_IDS = [
-  'P1288264', 'P2991796', 'P2991956', 'P2991963',
-];
-const OM3_SAMPLES: GalleryPhoto[] = USER_RAW_IDS.map((id) => ({
-  id,
-  label: `${id}.ORF`,
-  thumbnail: `${import.meta.env.BASE_URL}samples/raw/${id}.jpg`,
-  orfUrl: `${import.meta.env.BASE_URL}samples/raw/${id}.ORF`,
+// Public builds ship the CC0 gallery listed in samples/CREDITS.md.
+// Local RAW fixtures are private and must never be required for a first launch.
+const OM3_SAMPLES: GalleryPhoto[] = ['taxi', 'meadow', 'bluehour', 'portrait'].map(id => ({
+  id, label: id + '.jpg',
 }));
 /** The camera's HSL wheel pages, in its INFO order (v0.26): Color (saturation), Hue, Luminance, Shadows, Highlights. */
 type Tab = 'sat' | 'hue' | 'light' | 'sh' | 'hl';
@@ -92,7 +88,7 @@ const S = {
   tab: 'sat' as Tab,
   sector: 0,            // the wheel's selected colour (the camera's front dial)
   rgb: 'r' as Channel,  // the RGB curves' colour (the camera's INFO on the RGB row)
-  image: 'P1288264',
+  image: OM3_SAMPLES[0].id,
   cut: 50,
   aspect: (() => { try { const a = localStorage.getItem('caduceus.om3.aspect'); if (a && ASPECTS.some((x) => x.id === a)) return a; } catch { /* storage blocked */ } return '4:3'; })(),
 };
