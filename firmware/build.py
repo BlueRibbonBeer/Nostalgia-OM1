@@ -1530,7 +1530,7 @@ def build_ep1(args):
 
 if __name__ == '__main__':
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('--model', type=str.upper, choices=('E147', 'OM3', 'E068', 'EP1'), default='E147')
+    ap.add_argument('--model', type=str.upper, choices=('E147', 'OM3', 'E068', 'EP1', 'E143', 'OM1'), default='E147')
     ap.add_argument('--stock', required=True, help='official OM-3 1.1, E-P1 BODY 2.6, or E-P1 1.4 with --v26-recipe')
     ap.add_argument('--toolchain', required=True, help='binutils build directory for mn10300-elf')
     ap.add_argument('--out', required=True, help='new output directory')
@@ -1563,6 +1563,10 @@ if __name__ == '__main__':
     ap.add_argument('--without-center-shift', action='store_true', help='build without the integrated CMOS center-shift mosaic feature')
     ap.add_argument('--a53-bench', action='store_true', help='include opt-in Cortex-A53 + MN10300 compute benchmark probe (C:\\OM3MOD\\A53TEST.TXT)')
     a = ap.parse_args()
+    if a.model in ('E143', 'OM1'):
+        import om1
+        om1.build_om1(a)
+        sys.exit(0)
     if a.model in ('E068', 'EP1'):
         common = {'model', 'stock', 'toolchain', 'out', 'version', 'v26_recipe'}
         incompatible = ['--' + k.replace('_', '-') for k, v in vars(a).items() if k not in common and v]

@@ -1,0 +1,1404 @@
+{
+  "hooks": {
+    ".hook_color": {
+      "om3_addr": "0x60518615",
+      "e143_addr": "0x60515d1a",
+      "status": "callee-anchored+unique+weak",
+      "om3_bytes": "cd6cfdf060",
+      "e143_bytes": "cd87fdf060"
+    },
+    ".hook_shutter": {
+      "om3_addr": "0x60415216",
+      "e143_addr": "0x6040b3cb",
+      "status": "disambiguated",
+      "om3_bytes": "cd2d01f024",
+      "e143_bytes": "cd2d01f024"
+    },
+    ".hook_set": {
+      "om3_addr": "0x60b8798b",
+      "e143_addr": "0x60b70414",
+      "status": "shape-unique+boundary",
+      "om3_bytes": "dd04d90200f044",
+      "e143_bytes": "dd80ca0200f044"
+    },
+    ".hook_tone": {
+      "om3_addr": "0x605197d7",
+      "e143_addr": "0x60516df3",
+      "status": "callee-anchored+unique+verified",
+      "om3_bytes": "f1eccdcbf7f038",
+      "e143_bytes": "f1eccd31f8f038"
+    },
+    ".hook_mx": {
+      "om3_addr": "0x6051485a",
+      "e143_addr": "0x605120fc",
+      "status": "shape-unique+boundary",
+      "om3_bytes": "cd95fcf014",
+      "e143_bytes": "cda1fcf014"
+    },
+    ".hook_ex": {
+      "om3_addr": "0x60457578",
+      "e143_addr": "0x6044d2f5",
+      "status": "shape-unique+boundary",
+      "om3_bytes": "5c08fc6022930000",
+      "e143_bytes": "5c08fc607e940000"
+    },
+    ".hook_fx": {
+      "om3_addr": "0x60555e50",
+      "e143_addr": "0x60568e64",
+      "status": "unique",
+      "om3_bytes": "f041a000c068",
+      "e143_bytes": "f041a000c068"
+    },
+    ".hook_wt": {
+      "om3_addr": "0x605048c1",
+      "e143_addr": "0x60502737",
+      "status": "unique",
+      "om3_bytes": "f824302c5802",
+      "e143_bytes": "f824302c5802"
+    },
+    ".hook_nr1": {
+      "om3_addr": "0x603c8038",
+      "e143_addr": "0x603be814",
+      "status": "shape-unique+boundary",
+      "om3_bytes": "dd48b3c9ffc00c",
+      "e143_bytes": "dde63fcaffc00c"
+    },
+    ".hook_nr2": {
+      "om3_addr": "0x603e7891",
+      "e143_addr": "0x603dccd6",
+      "status": "shape-unique+boundary",
+      "om3_bytes": "ddefbac7ffc00c",
+      "e143_bytes": "dd245bc8ffc00c"
+    },
+    ".hook_sh": {
+      "om3_addr": "0x603e767f",
+      "e143_addr": "0x603dcac4",
+      "status": "shape-unique+boundary",
+      "om3_bytes": "dd01bdc7ffc00c",
+      "e143_bytes": "dd365dc8ffc00c"
+    },
+    ".hook_cl": {
+      "om3_addr": "0x604955f1",
+      "e143_addr": "0x60495206",
+      "status": "shape-unique+boundary",
+      "om3_bytes": "dd48790900a00c",
+      "e143_bytes": "dd55530900a00c"
+    },
+    ".hook_fb_key": {
+      "om3_addr": "0x610b9fdb",
+      "e143_addr": "0x6109f60d",
+      "status": "unique",
+      "om3_bytes": "43049f009e",
+      "e143_bytes": "43049f009e"
+    },
+    ".hook_dl": {
+      "om3_addr": "0x610ba015",
+      "e143_addr": "0x6109f647",
+      "status": "unique",
+      "om3_bytes": "ba00c83d3c",
+      "e143_bytes": "ba00c83d3c"
+    },
+    ".hook_fb_clock": {
+      "om3_addr": "0x610fd05c",
+      "e143_addr": "0x610e3a53",
+      "status": "disambiguated",
+      "om3_bytes": "cde9020004",
+      "e143_bytes": "fab48c01ac"
+    },
+    ".hook_fb_touch": {
+      "om3_addr": "0x611998f1",
+      "e143_addr": "0x6117c2ab",
+      "status": "callee-anchored+unique+verified",
+      "om3_bytes": "96fcccb4225061",
+      "e143_bytes": "96fcccec734b61"
+    },
+    ".hook_vsc_osd_adr": {
+      "om3_addr": "0x60211083",
+      "e143_addr": "0x6020338a",
+      "status": "unique",
+      "om3_bytes": "5c04201878",
+      "e143_bytes": "5c04201878"
+    },
+    ".hook_vsc_dma": {
+      "om3_addr": "0x6020e7ff",
+      "e143_addr": "0x60200b16",
+      "status": "shape-unique+boundary",
+      "om3_bytes": "8357fcdcc8d02da3",
+      "e143_bytes": "8357fcdc40dd2da3"
+    },
+    ".hook_str": {
+      "om3_addr": "0x610f56a6",
+      "e143_addr": "0x610dc099",
+      "status": "unique",
+      "om3_bytes": "82cd16000000",
+      "e143_bytes": "82cd16000000"
+    },
+    ".hook_ic": {
+      "om3_addr": "0x610f5611",
+      "e143_addr": "0x610dc004",
+      "status": "disambiguated",
+      "om3_bytes": "811da500c906",
+      "e143_bytes": "811da500c906"
+    },
+    ".hook_fv": {
+      "om3_addr": "0x6120b698",
+      "e143_addr": "0x611e95d1",
+      "status": "unique",
+      "om3_bytes": "5c14f1dcf050",
+      "e143_bytes": "5c14f1dcf050"
+    },
+    ".hook_s2_bayer": {
+      "om3_addr": "0x6055e5bc",
+      "e143_addr": "0x60570d7a",
+      "status": "post-s2_cic_run-verified (0x60570d7a -> call 0x60563427, resume 0x60570d81)",
+      "om3_bytes": "dd1613fffff050f8930cca21f062fac8",
+      "e143_bytes": "ddad26ffffb018"
+    },
+    ".hook_s2_wb_tap": {
+      "om3_addr": "0x60585a8e",
+      "e143_addr": "0x605965c1",
+      "status": "callee-anchored+multi+verified",
+      "om3_bytes": "87fca58c1037a382faed0040c8323f53",
+      "e143_bytes": "87fca5385434a382faed0040c8323f53"
+    },
+    ".hook_a53_sget": {
+      "om3_addr": "0x60419315",
+      "e143_addr": "0x6040f3e0",
+      "status": "unique",
+      "om3_bytes": "1ccd0800e014df0004820042041e2d70",
+      "e143_bytes": "cd0800e014df0004820042041e2d70"
+    },
+    ".hook_a53_rv": {
+      "om3_addr": "0x60c04866",
+      "e143_addr": "0x60bfbf25",
+      "status": "unique",
+      "om3_bytes": "fa00a001de0000fa001c01de00008297",
+      "e143_bytes": "fa00a001de0000fa001c01de00008297"
+    },
+    ".hook_sb_done": {
+      "om3_addr": "0x6054c30f",
+      "e143_addr": "0x605603cd",
+      "status": "unique",
+      "om3_bytes": "f1ecf064803e",
+      "e143_bytes": "f1ecf064803e"
+    },
+    ".hook_pmod": {
+      "om3_addr": "0x6129ba07",
+      "e143_addr": null,
+      "status": "missing",
+      "om3_bytes": "0cfcde10ec",
+      "e143_bytes": null
+    }
+  },
+  "symbols": {
+    "getter": {
+      "om3_addr": "0x60063380",
+      "e143_addr": "0x600627fa",
+      "status": "exact16-unique"
+    },
+    "sget": {
+      "om3_addr": "0x60419315",
+      "e143_addr": "0x6040f3df",
+      "status": "unique"
+    },
+    "aget": {
+      "om3_addr": "0x603f039d",
+      "e143_addr": "0x603e5bc8",
+      "status": "shape-unique(12,32)"
+    },
+    "facade": {
+      "om3_addr": "0x60b8696a",
+      "e143_addr": "0x60b6f410",
+      "status": "shape-unique(24,48)"
+    },
+    "manager": {
+      "om3_addr": "0x60bb528f",
+      "e143_addr": null,
+      "status": "missing"
+    },
+    "get_tid": {
+      "om3_addr": "0x6003193e",
+      "e143_addr": "0x6003193e",
+      "status": "exact16-unique"
+    },
+    "malloc": {
+      "om3_addr": "0x60024068",
+      "e143_addr": "0x6002407e",
+      "status": "exact32-unique"
+    },
+    "free": {
+      "om3_addr": "0x6002409a",
+      "e143_addr": "0x600240b0",
+      "status": "exact16-unique"
+    },
+    "LOCK": {
+      "om3_addr": "0x60075f73",
+      "e143_addr": "0x60074ede",
+      "status": "exact16-unique"
+    },
+    "UNLOCK": {
+      "om3_addr": "0x60075fbc",
+      "e143_addr": "0x60074f27",
+      "status": "shape-unique(0,24)"
+    },
+    "WINMAP": {
+      "om3_addr": "0x60071018",
+      "e143_addr": "0x6006f859",
+      "status": "exact16-unique"
+    },
+    "FLUSH": {
+      "om3_addr": "0x60070e69",
+      "e143_addr": "0x6006f6aa",
+      "status": "shape-unique(24,48)"
+    },
+    "OS_FOPEN": {
+      "om3_addr": "0x608d4d22",
+      "e143_addr": "0x608b63e9",
+      "status": "shape-unique(12,32)"
+    },
+    "OS_FCLOSE": {
+      "om3_addr": "0x608d4d2b",
+      "e143_addr": "0x608b63f2",
+      "status": "shape-unique(24,48)"
+    },
+    "OS_FSEEK": {
+      "om3_addr": "0x608d4fb1",
+      "e143_addr": "0x608b6678",
+      "status": "shape-unique(24,48)"
+    },
+    "OS_FTELL": {
+      "om3_addr": "0x608d4f47",
+      "e143_addr": "0x608b660e",
+      "status": "shape-best(8,0,24)"
+    },
+    "OS_FREAD": {
+      "om3_addr": "0x608d4eb7",
+      "e143_addr": "0x608b657e",
+      "status": "shape-best(2,12,32)"
+    },
+    "fwrite": {
+      "om3_addr": "0x608d4da9",
+      "e143_addr": "0x608b6470",
+      "status": "shape-best(2,12,32)"
+    },
+    "os_fopen_ex": {
+      "om3_addr": "0x608d60de",
+      "e143_addr": "0x608b77a5",
+      "status": "shape-unique+boundary"
+    },
+    "irs_rename": {
+      "om3_addr": "0x608d5025",
+      "e143_addr": "0x608b6d8a",
+      "status": "shape-best+boundary"
+    },
+    "dcf_regist_file": {
+      "om3_addr": "0x608b69b9",
+      "e143_addr": "0x60897aa5",
+      "status": "shape-unique+boundary"
+    },
+    "dcffnode_count": {
+      "om3_addr": "0x608b5299",
+      "e143_addr": "0x6089633e",
+      "status": "shape-unique+boundary"
+    },
+    "dcffnode_get": {
+      "om3_addr": "0x608b4b5a",
+      "e143_addr": "0x60895be9",
+      "status": "disasm-verified (ret 36)"
+    },
+    "dcfnum_exec": {
+      "om3_addr": "0x608b7dd1",
+      "e143_addr": "0x60898ec8",
+      "status": "unique"
+    },
+    "sdl_task_create": {
+      "om3_addr": "0x6004da3f",
+      "e143_addr": "0x6004da3f",
+      "status": "exact6-unique+disasm"
+    },
+    "sdl_task_start": {
+      "om3_addr": "0x60030899",
+      "e143_addr": "0x60030899",
+      "status": "exact16-voted"
+    },
+    "sdl_dly_tsk": {
+      "om3_addr": "0x60031581",
+      "e143_addr": "0x60031581",
+      "status": "exact16-unique"
+    },
+    "sdl_queue_send": {
+      "om3_addr": "0x6004d171",
+      "e143_addr": "0x6004d171",
+      "status": "exact16-unique"
+    },
+    "sdl_ext_tsk": {
+      "om3_addr": "0x60031808",
+      "e143_addr": "0x60031808",
+      "status": "exact16-unique"
+    },
+    "sdl_drive_status": {
+      "om3_addr": "0x608e7b48",
+      "e143_addr": "0x608c9347",
+      "status": "unique"
+    },
+    "sdl_heap_alloc": {
+      "om3_addr": "0x60dd92e0",
+      "e143_addr": null,
+      "status": "missing"
+    },
+    "sdl_heap_tag": {
+      "om3_addr": "0x60de941d",
+      "e143_addr": "0x60dcca35",
+      "status": "exact16-unique"
+    },
+    "NOTIFY_MGR": {
+      "om3_addr": "0x60bb4965",
+      "e143_addr": "0x60b9c5e3",
+      "status": "shape-best+boundary"
+    },
+    "NOTIFY_BEGIN": {
+      "om3_addr": "0x60bb786d",
+      "e143_addr": "0x60b9ef91",
+      "status": "shape-unique+boundary"
+    },
+    "NOTIFY_END": {
+      "om3_addr": "0x60bb788d",
+      "e143_addr": "0x60b9efb1",
+      "status": "shape-unique+boundary"
+    },
+    "color_builder": {
+      "om3_addr": "0x60518381",
+      "e143_addr": "0x60515aa1",
+      "status": "unique"
+    },
+    "color_resume": {
+      "om3_addr": "0x6051861a",
+      "e143_addr": "0x60515d1f",
+      "status": "disasm-verified"
+    },
+    "trig": {
+      "om3_addr": "0x60415343",
+      "e143_addr": "0x6040b4f8",
+      "status": "disasm-verified"
+    },
+    "trig_resume": {
+      "om3_addr": "0x6041521b",
+      "e143_addr": "0x6040b3d0",
+      "status": "shape-unique(24,48)"
+    },
+    "tone_next": {
+      "om3_addr": "0x60518fa4",
+      "e143_addr": "0x60516626",
+      "status": "shape-unique(24,48)"
+    },
+    "MX_BACK": {
+      "om3_addr": "0x6051485f",
+      "e143_addr": "0x60512101",
+      "status": "shape-unique(24,48)"
+    },
+    "MX_RET": {
+      "om3_addr": "0x605196fb",
+      "e143_addr": "0x60516d17",
+      "status": "shape-unique(24,48)"
+    },
+    "mx_mul": {
+      "om3_addr": "0x60514290",
+      "e143_addr": "0x60511b3e",
+      "status": "exact16-unique"
+    },
+    "mx_row": {
+      "om3_addr": "0x605144ef",
+      "e143_addr": "0x60511d9d",
+      "status": "exact16-unique"
+    },
+    "ex_back": {
+      "om3_addr": "0x60457580",
+      "e143_addr": "0x6044d2fd",
+      "status": "shape-unique(24,48)"
+    },
+    "fx_back": {
+      "om3_addr": "0x60555e56",
+      "e143_addr": "0x60568e6a",
+      "status": "shape-unique(12,32)"
+    },
+    "fx_tail": {
+      "om3_addr": "0x60555ed6",
+      "e143_addr": "0x60568eea",
+      "status": "exact16-unique"
+    },
+    "wt_back": {
+      "om3_addr": "0x605048c7",
+      "e143_addr": "0x6050273d",
+      "status": "exact16-unique"
+    },
+    "fb_gui_message": {
+      "om3_addr": "0x610fd345",
+      "e143_addr": "0x610e3d37",
+      "status": "disasm-verified"
+    },
+    "fb_gui_resume": {
+      "om3_addr": "0x610fd061",
+      "e143_addr": "0x610e3a53",
+      "status": "shape-unique+boundary"
+    },
+    "fb_mm_alloc": {
+      "om3_addr": "0x60541c42",
+      "e143_addr": "0x60555a5d",
+      "status": "disasm-verified"
+    },
+    "fb_mm_address": {
+      "om3_addr": "0x60542165",
+      "e143_addr": "0x60555df1",
+      "status": "disasm-verified (ret 44, bank 0x3200 -> 0xa31f6870)"
+    },
+    "fb_mm_free": {
+      "om3_addr": "0x60541dda",
+      "e143_addr": "0x60555bdd",
+      "status": "unique"
+    },
+    "fb_gui_send": {
+      "om3_addr": "0x611998ec",
+      "e143_addr": "0x6117c2a6",
+      "status": "disasm-verified"
+    },
+    "fb_touch_stock": {
+      "om3_addr": "0x611998f8",
+      "e143_addr": "0x6117c2b2",
+      "status": "shape-unique+boundary"
+    },
+    "fb_stock_dma": {
+      "om3_addr": "0x6020e7ff",
+      "e143_addr": "0x60200b16",
+      "status": "shape-unique(24,48)"
+    },
+    "vsc_dma_back": {
+      "om3_addr": "0x6020e807",
+      "e143_addr": "0x60200b1e",
+      "status": "exact16-unique"
+    },
+    "vsc_osd_adr_back": {
+      "om3_addr": "0x60211088",
+      "e143_addr": "0x6020338f",
+      "status": "unique"
+    },
+    "vsc_osd_adr_skip": {
+      "om3_addr": "0x6021111f",
+      "e143_addr": "0x60203426",
+      "status": "shape-unique+boundary"
+    },
+    "fb_dial_delta": {
+      "om3_addr": "0x61084332",
+      "e143_addr": "0x6106dda5",
+      "status": "disasm-verified (ret 16)"
+    },
+    "fb_setting": {
+      "om3_addr": "0x603f0111",
+      "e143_addr": "0x603e59cb",
+      "status": "shape-unique(12,32)"
+    },
+    "ar_getv": {
+      "om3_addr": "0x61085dbb",
+      "e143_addr": "0x6106f14d",
+      "status": "crop_modes_e143.ld"
+    },
+    "ar_setv": {
+      "om3_addr": "0x61085d05",
+      "e143_addr": "0x6106f097",
+      "status": "crop_modes_e143.ld"
+    },
+    "dl_walk": {
+      "om3_addr": "0x610b9fe0",
+      "e143_addr": "0x6109f612",
+      "status": "exact16-unique"
+    },
+    "dl_hit": {
+      "om3_addr": "0x610ba01a",
+      "e143_addr": "0x6109f64c",
+      "status": "shape-unique(0,16)"
+    },
+    "dl_none": {
+      "om3_addr": "0x610ba054",
+      "e143_addr": "0x6109f686",
+      "status": "exact16-unique"
+    },
+    "str_lang": {
+      "om3_addr": "0x610f56bd",
+      "e143_addr": "0x610dc0b0",
+      "status": "shape-unique(24,48)"
+    },
+    "str_back": {
+      "om3_addr": "0x610f56ac",
+      "e143_addr": "0x610dc09f",
+      "status": "shape-unique(24,48)"
+    },
+    "fv_lab": {
+      "om3_addr": "0x611c782f",
+      "e143_addr": "0x611a92cd",
+      "status": "exact16-unique"
+    },
+    "fv_back": {
+      "om3_addr": "0x6120b69e",
+      "e143_addr": "0x611e95d7",
+      "status": "disasm-verified"
+    },
+    "sb_reply_join": {
+      "om3_addr": "0x6054c315",
+      "e143_addr": "0x605603d3",
+      "status": "shape-unique+boundary"
+    },
+    "sb_sound_route": {
+      "om3_addr": "0x6041aeae",
+      "e143_addr": "0x60410f47",
+      "status": "shape-unique+boundary"
+    },
+    "sb_shutter_sound": {
+      "om3_addr": "0x60449dbb",
+      "e143_addr": "0x60440439",
+      "status": "shape-unique+boundary"
+    },
+    "a53_pwr_sync": {
+      "om3_addr": "0x6004f3bd",
+      "e143_addr": "0x6004f3bd",
+      "status": "exact16-unique"
+    },
+    "a53_pwr_qid": {
+      "om3_addr": "0x60043552",
+      "e143_addr": "0x600435a6",
+      "status": "disasm-verified (0x600435a6=0x1018; callers 0x6005d75c/0x6005d979/0x6182519d)"
+    },
+    "a53_status": {
+      "om3_addr": "0x6005db25",
+      "e143_addr": "0x6005cfa0",
+      "status": "exact16-unique"
+    },
+    "a53_cpu_rpc": {
+      "om3_addr": "0x60057501",
+      "e143_addr": "0x60057140",
+      "status": "exact16-unique"
+    },
+    "a53_isc_send": {
+      "om3_addr": "0x6004cf61",
+      "e143_addr": "0x6004cf61",
+      "status": "shape-unique(24,48)"
+    },
+    "a53_isc_recv": {
+      "om3_addr": "0x6004cf6f",
+      "e143_addr": "0x6004cf6f",
+      "status": "shape-unique(24,48)"
+    },
+    "a53_isc_poll": {
+      "om3_addr": "0x60ad8031",
+      "e143_addr": "0x60ac4031",
+      "status": "exact16-unique"
+    },
+    "a53_isc_alloc": {
+      "om3_addr": "0x6004cf83",
+      "e143_addr": "0x6004cf83",
+      "status": "shape-unique(24,48)"
+    },
+    "a53_isc_free": {
+      "om3_addr": "0x6004cf8d",
+      "e143_addr": "0x6004cf8d",
+      "status": "shape-unique(24,48)"
+    },
+    "a53_isc_attach": {
+      "om3_addr": "0x6004cf97",
+      "e143_addr": "0x6004cf97",
+      "status": "shape-unique+boundary"
+    },
+    "a53_isc_detach": {
+      "om3_addr": "0x6004cfa1",
+      "e143_addr": "0x6004cfa1",
+      "status": "shape-unique+boundary"
+    },
+    "a53_sget_inner": {
+      "om3_addr": "0x6041931e",
+      "e143_addr": "0x6040f3e8",
+      "status": "unique"
+    },
+    "a53_sget_ret": {
+      "om3_addr": "0x6041931b",
+      "e143_addr": "0x6040f3e5",
+      "status": "exact16-unique"
+    },
+    "s2_cic_set": {
+      "om3_addr": "0x6054f8d2",
+      "e143_addr": "0x60563548",
+      "status": "shape-unique(12,32)"
+    },
+    "s2_cic_param": {
+      "om3_addr": "0x604b3dff",
+      "e143_addr": "0x604b2cb8",
+      "status": "shape-unique(0,24)"
+    },
+    "s2_pool_alloc": {
+      "om3_addr": "0x60559346",
+      "e143_addr": "0x6056c069",
+      "status": "disasm-verified ([d2,d3,a2,a3],52)"
+    },
+    "s2_pool_free": {
+      "om3_addr": "0x6055943d",
+      "e143_addr": "0x6056c108",
+      "status": "disasm-verified ([d2,d3,a2,a3],32)"
+    },
+    "s2_dma_copy": {
+      "om3_addr": "0x604b0d0b",
+      "e143_addr": "0x604afe59",
+      "status": "disasm-verified (32-bit DMA a0=dst,a1=src,d0=len,[d2,d3,a2,a3],56)"
+    },
+    "s2_send_event": {
+      "om3_addr": "0x600460f2",
+      "e143_addr": "0x600460a8",
+      "status": "unique"
+    },
+    "s2_post_event": {
+      "om3_addr": "0x60415e53",
+      "e143_addr": "0x6040bf5b",
+      "status": "shape-unique+boundary"
+    },
+    "s2_wb_tap_resume": {
+      "om3_addr": "0x60585a95",
+      "e143_addr": "0x605965c8",
+      "status": "shape-unique+boundary"
+    },
+    "ds_get": {
+      "om3_addr": "0x610cd5ac",
+      "e143_addr": "0x610b1ea9",
+      "status": "disasm-verified (ret 4)"
+    },
+    "ds_put": {
+      "om3_addr": "0x610cd5c4",
+      "e143_addr": "0x610b1ec1",
+      "status": "disasm-verified (ret 16)"
+    },
+    "ov_hold": {
+      "om3_addr": "0x6020f1c0",
+      "e143_addr": "0x602014d7",
+      "status": "exact8-unique"
+    },
+    "fs_zaf_clock": {
+      "om3_addr": "0x60023c05",
+      "e143_addr": "0x60023c12",
+      "status": "exact16-unique"
+    }
+  },
+  "ram": {
+    "USCLK": "0x98900284",
+    "a53_pwr_qid_ptr": "0x600435a6",
+    "a53_pwr_qid_val_e143": "0x1018",
+    "a53_warm_flag": "0xa32a8749",
+    "MS_addrs_near_1165": [],
+    "fv_val_box": [
+      "0x613e1848"
+    ],
+    "fv_lbl_box": [
+      "0x613e1610",
+      "0x613e1760"
+    ],
+    "LG_GUI": "0x62c8f970",
+    "POOL": "0xa2852000",
+    "HMAX": "0xae81",
+    "SEC_READY": "0xa32df1f4",
+    "SECBITS": "0xa32df1f8",
+    "EYE_WORD": "0xa32c1f44",
+    "MS_A": "0x60360bdc",
+    "MS_B": "0x60360be4",
+    "MS_C": "0x60360bec",
+    "HLS_SINGLETON": "0x62afc698",
+    "HLS_TID": "0x62afc744",
+    "STATE": "0x62afc746",
+    "VSC_DMA_MASK_TAB": "0xa32ddd40",
+    "FB_MM_BANK_3200": "0xa31f6870",
+    "FB_TOUCH_STOCK_D0": "0x614b73ec",
+    "A53_WARM_FLAG": "0xa32a8749"
+  },
+  "disasm_checks": {
+    "E143_sec_loader": [
+      "600627da: f82004           mov\t(4,a0),a0",
+      "600627dd: cda7e100         call\t0x60060984,[],4",
+      "600627e1: 04               ",
+      "600627e2: f1e0             mov\td0,a0",
+      "600627e4: df0004           ret\t[],4",
+      "600627e7: 1c               exthu\td0",
+      "600627e8: cd65f180         call\t0x6006194d,[d2],20",
+      "600627ec: 14               ",
+      "600627ed: b000             cmp\t0,a0",
+      "600627ef: c905             bne\t0x600627f4",
+      "600627f1: 00               clr\td0",
+      "600627f2: ca05             bra\t0x600627f7",
+      "600627f4: f86002           movhu\t(2,a0),d0",
+      "600627f7: df0004           ret\t[],4",
+      "600627fa: 87               mov\td1,d3",
+      "600627fb: 82               mov\td0,d2",
+      "600627fc: b000             cmp\t0,a0",
+      "600627fe: c912             bne\t0x60062810",
+      "60062800: 1c               exthu\td0",
+      "60062801: cd4cf180         call\t0x6006194d,[d2],20",
+      "60062805: 14               ",
+      "60062806: b000             cmp\t0,a0",
+      "60062808: c905             bne\t0x6006280d",
+      "6006280a: 00               clr\td0",
+      "6006280b: ca0e             bra\t0x60062819",
+      "6006280d: f82004           mov\t(4,a0),a0",
+      "60062810: 1e               exthu\td2",
+      "60062811: 1f               exthu\td3",
+      "60062812: 8d               mov\td3,d1",
+      "60062813: 88               mov\td2,d0",
+      "60062814: cd8606c0         call\t0x60062e9a,[d2,d3],12",
+      "60062818: 0c               ",
+      "60062819: dfc00c           ret\t[d2,d3],12",
+      "6006281c: 93               mov\ta0,a3",
+      "6006281d: 82               mov\td0,d2",
+      "6006281e: 1e               exthu\td2",
+      "6006281f: 88               mov\td2,d0",
+      "60062820: cd2df180         call\t0x6006194d,[d2],20",
+      "60062824: 14               ",
+      "60062825: b000             cmp\t0,a0",
+      "60062827: c906             bne\t0x6006282d",
+      "60062829: 00               clr\td0"
+    ],
+    "E143_malloc": [
+      "6002405e: 13               extb\td3",
+      "6002405f: fcc880d3         cmp\t1651037056,d0",
+      "60024063: 6862             ",
+      "60024065: c60b             bcc\t0x60024070",
+      "60024067: 8002             mov\t2,d0",
+      "60024069: cd1d04f0         call\t0x60024486,[d2,d3,a2,a3],40",
+      "6002406d: 28               ",
+      "6002406e: ca0d             bra\t0x6002407b",
+      "60024070: fcdc3299         mov\t1610783026,a0",
+      "60024074: 0260             ",
+      "60024076: cd17ffa0         call\t0x60023f8d,[d2,a2],24",
+      "6002407a: 18               ",
+      "6002407b: df0004           ret\t[],4",
+      "6002407e: fac8c000         cmp\t192,d0",
+      "60024082: c505             bhi\t0x60024087",
+      "60024084: 00               clr\td0",
+      "60024085: ca14             bra\t0x60024099",
+      "60024087: fac84008         cmp\t2112,d0",
+      "6002408b: c506             bhi\t0x60024091",
+      "6002408d: 8001             mov\t1,d0",
+      "6002408f: ca0a             bra\t0x60024099",
+      "60024091: fac84040         cmp\t16448,d0",
+      "60024095: c50b             bhi\t0x600240a0",
+      "60024097: 8002             mov\t2,d0",
+      "60024099: cd2b03f0         call\t0x600243c4,[d2,d3,a2,a3],28",
+      "6002409d: 1c               ",
+      "6002409e: ca0f             bra\t0x600240ad",
+      "600240a0: fcdc5799         mov\t1610783063,a0",
+      "600240a4: 0260             ",
+      "600240a6: cde7fea0         call\t0x60023f8d,[d2,a2],24",
+      "600240aa: 18               ",
+      "600240ab: 9000             mov\t0,a0",
+      "600240ad: df0004           ret\t[],4",
+      "600240b0: f1d0             mov\ta0,d0",
+      "600240b2: fcc80095         cmp\t-1572760320,d0",
+      "600240b6: 41a2             ",
+      "600240b8: c40d             bcs\t0x600240c5",
+      "600240ba: fcc80047         cmp\t-1572714752,d0"
+    ],
+    "E143_free": [
+      "60024090: 0afac8           movbu\td2,(0xc8fa)",
+      "60024093: 40               inc\td0",
+      "60024094: 40               inc\td0",
+      "60024095: c50b             bhi\t0x600240a0",
+      "60024097: 8002             mov\t2,d0",
+      "60024099: cd2b03f0         call\t0x600243c4,[d2,d3,a2,a3],28",
+      "6002409d: 1c               ",
+      "6002409e: ca0f             bra\t0x600240ad",
+      "600240a0: fcdc5799         mov\t1610783063,a0",
+      "600240a4: 0260             ",
+      "600240a6: cde7fea0         call\t0x60023f8d,[d2,a2],24",
+      "600240aa: 18               ",
+      "600240ab: 9000             mov\t0,a0",
+      "600240ad: df0004           ret\t[],4",
+      "600240b0: f1d0             mov\ta0,d0",
+      "600240b2: fcc80095         cmp\t-1572760320,d0",
+      "600240b6: 41a2             ",
+      "600240b8: c40d             bcs\t0x600240c5",
+      "600240ba: fcc80047         cmp\t-1572714752,d0",
+      "600240be: 42a2             ",
+      "600240c0: c605             bcc\t0x600240c5",
+      "600240c2: 00               clr\td0",
+      "600240c3: ca28             bra\t0x600240eb",
+      "600240c5: fcc80020         cmp\t-1568333824,d0",
+      "600240c9: 85a2             ",
+      "600240cb: c40e             bcs\t0x600240d9",
+      "600240cd: fcc880d2         cmp\t-1568288128,d0",
+      "600240d1: 85a2             ",
+      "600240d3: c606             bcc\t0x600240d9",
+      "600240d5: 8001             mov\t1,d0",
+      "600240d7: ca14             bra\t0x600240eb",
+      "600240d9: fcc880d3         cmp\t-1570188416,d0",
+      "600240dd: 68a2             ",
+      "600240df: c413             bcs\t0x600240f2",
+      "600240e1: fcc800a9         cmp\t-1569478400,d0",
+      "600240e5: 73a2             ",
+      "600240e7: c60b             bcc\t0x600240f2",
+      "600240e9: 8002             mov\t2,d0",
+      "600240eb: cd8705f0         call\t0x60024672,[d2,d3,a2,a3],32",
+      "600240ef: 20               ",
+      "600240f0: ca0d             bra\t0x600240fd",
+      "600240f2: fcdc7499         mov\t1610783092,a0",
+      "600240f6: 0260             ",
+      "600240f8: cd95fea0         call\t0x60023f8d,[d2,a2],24",
+      "600240fc: 18               ",
+      "600240fd: df0004           ret\t[],4",
+      "60024100: fac8c000         cmp\t192,d0",
+      "60024104: c50b             bhi\t0x6002410f",
+      "60024106: 8003             mov\t3,d0",
+      "60024108: cdbc02f0         call\t0x600243c4,[d2,d3,a2,a3],28",
+      "6002410c: 1c               ",
+      "6002410d: ca0f             bra\t0x6002411c",
+      "6002410f: fc               mov\t1610783132,a0"
+    ],
+    "E143_hook_color": [
+      "60515cfa: 18               exth\td0",
+      "60515cfb: f8c010           asl\t16,d0",
+      "60515cfe: f211             or\td0,d1",
+      "60515d00: f219             or\td2,d1",
+      "60515d02: a50b             cmp\t11,d1",
+      "60515d04: c936             bne\t0x60515d3a",
+      "60515d06: f8060c           mov\t(12,a2),d1",
+      "60515d09: fad3c705         add\t1479,a3",
+      "60515d0d: 9d               mov\ta3,a1",
+      "60515d0e: fcac2849         movhu\t(0x606b4928),d0",
+      "60515d12: 6b60             ",
+      "60515d14: fcdc583d         mov\t1617640792,a0",
+      "60515d18: 6b60             ",
+      "60515d1a: cd87fdf0         call\t0x60515aa1,[d2,d3,a2,a3],96",
+      "60515d1e: 60               ",
+      "60515d1f: f80238           mov\t(56,a2),d0",
+      "60515d22: f8ec02           btst\t2,d0",
+      "60515d25: c854             beq\t0x60515d79",
+      "60515d27: 2234             add\t52,a2",
+      "60515d29: 72               mov\t(a2),d0",
+      "60515d2a: a000             cmp\t0,d0",
+      "60515d2c: c905             bne\t0x60515d31",
+      "60515d2e: dff014           ret\t[d2,d3,a2,a3],20",
+      "60515d31: f002             mov\t(a2),a0",
+      "60515d33: 00               clr\td0",
+      "60515d34: fa107c14         mov\td0,(5244,a0)",
+      "60515d38: ca4d             bra\t0x60515d85",
+      "60515d3a: f80238           mov\t(56,a2),d0",
+      "60515d3d: fcecae20         btst\t3154094,d0",
+      "60515d41: 3000             ",
+      "60515d43: c836             beq\t0x60515d79",
+      "60515d45: 9c               mov\ta3,a0",
+      "60515d46: cd0ff7b0         call\t0x60515455,[d2,a2,a3],12",
+      "60515d4a: 0c               ",
+      "60515d4b: 9534             mov\t52,a1",
+      "60515d4d: f179             add\ta2,a1",
+      "60515d4f: 71               mov\t(a1),d0",
+      "60515d50: a000             cmp\t0,d0",
+      "60515d52: c818             beq\t0x60515d6a",
+      "60515d54: 257c14           mov\t5244,a1",
+      "60515d57: f161             add\td0,a1",
+      "60515d59: 75               mov\t(a1),d1",
+      "60515d5a: 70               mov\t(a0),d0",
+      "60515d5b: a1               cmp\td0,d1",
+      "60515d5c: c90d             bne\t0x60515d69",
+      "60515d5e: 9594             mov\t148,a1",
+      "60515d60: f179             add\ta2,a1",
+      "60515d62: 71               mov\t(a1),d0",
+      "60515d63: fce0fdff         and\t-3,d0",
+      "60515d67: ffff             ",
+      "60515d69: 61               mov\td0,(a1)"
+    ],
+    "E143_hook_tone": [
+      "60516dd3: 00               clr\td0",
+      "60516dd4: 00               clr\td0",
+      "60516dd5: f1ec             mov\td3,a0",
+      "60516dd7: cdadfd00         call\t0x60516b84,[],0",
+      "60516ddb: 00               ",
+      "60516ddc: ca2c             bra\t0x60516e08",
+      "60516dde: f1ec             mov\td3,a0",
+      "60516de0: cdc5e530         call\t0x605153a5,[a2,a3],16",
+      "60516de4: 10               ",
+      "60516de5: f1ec             mov\td3,a0",
+      "60516de7: cdaceef0         call\t0x60515c93,[d2,d3,a2,a3],20",
+      "60516deb: 14               ",
+      "60516dec: f1ec             mov\td3,a0",
+      "60516dee: cd46f6f0         call\t0x60516434,[d2,d3,a2,a3],176",
+      "60516df2: b0               ",
+      "60516df3: f1ec             mov\td3,a0",
+      "60516df5: cd31f8f0         call\t0x60516626,[d2,d3,a2,a3],56",
+      "60516df9: 38               ",
+      "60516dfa: f1ec             mov\td3,a0",
+      "60516dfc: cdacfdb0         call\t0x60516ba8,[d2,a2,a3],20",
+      "60516e00: 14               ",
+      "60516e01: f1ec             mov\td3,a0",
+      "60516e03: cdccc6f0         call\t0x605134cf,[d2,d3,a2,a3],96",
+      "60516e07: 60               ",
+      "60516e08: dff030           ret\t[d2,d3,a2,a3],48",
+      "60516e0b: 92               mov\ta0,a2",
+      "60516e0c: cd4aab00         call\t0x60511956,[],0",
+      "60516e10: 00               ",
+      "60516e11: 98               mov\ta2,a0",
+      "60516e12: cd6cb3f0         call\t0x6051217e,[d2,d3,a2,a3],80",
+      "60516e16: 50               ",
+      "60516e17: 98               mov\ta2,a0",
+      "60516e18: cdbccd20         call\t0x60513bd4,[a2],8",
+      "60516e1c: 08               ",
+      "60516e1d: 98               mov\ta2,a0",
+      "60516e1e: cdffddf0         call\t0x60514c1d,[d2,d3,a2,a3],24",
+      "60516e22: 18               ",
+      "60516e23: 98               mov\ta2,a0",
+      "60516e24: cdc1e5b0         call\t0x605153e5,[d2,a2,a3],28",
+      "60516e28: 1c               ",
+      "60516e29: 98               mov\ta2,a0",
+      "60516e2a: cd5eef20         call\t0x60515d88,[a2],8",
+      "60516e2e: 08               ",
+      "60516e2f: 98               mov\ta2,a0",
+      "60516e30: cdc0f720         call\t0x605165f0,[a2],8",
+      "60516e34: 08               ",
+      "60516e35: 98               mov\ta2,a0",
+      "60516e36: cd30fc00         call\t0x60516a66,[],4",
+      "60516e3a: 04               ",
+      "60516e3b: 98               mov\ta2,a0",
+      "60516e3c: cdd1fdf0         call\t0x60516c0d,[d2,d3,a2,a3],28",
+      "60516e40: 1c               ",
+      "60516e41: 98               mov\ta2,a0",
+      "60516e42: cd               call\t0x605135e3,[d2,d3,a2,a3],76"
+    ],
+    "E143_hook_mx": [
+      "605120dc: 02c908           movbu\td0,(0x8c9)",
+      "605120df: fccde868         mov\t1617586408,d1",
+      "605120e3: 6a60             ",
+      "605120e5: a500             cmp\t0,d1",
+      "605120e7: c80d             beq\t0x605120f4",
+      "605120e9: 9c               mov\ta3,a0",
+      "605120ea: f1e5             mov\td1,a1",
+      "605120ec: f1d8             mov\ta2,d0",
+      "605120ee: cd50faf0         call\t0x60511b3e,[d2,d3,a2,a3],116",
+      "605120f2: 74               ",
+      "605120f3: 9e               mov\ta3,a2",
+      "605120f4: 3c               mov\tsp,a0",
+      "605120f5: f1d2             mov\ta0,d2",
+      "605120f7: 2a30             add\t48,d2",
+      "605120f9: f1e8             mov\td2,a0",
+      "605120fb: 99               mov\ta2,a1",
+      "605120fc: cda1fcf0         call\t0x60511d9d,[d2,d3,a2,a3],20",
+      "60512100: 14               ",
+      "60512101: 5c60             mov\t(96,sp),a0",
+      "60512103: b000             cmp\t0,a0",
+      "60512105: c80d             beq\t0x60512112",
+      "60512107: 8002             mov\t2,d0",
+      "60512109: f1e9             mov\td2,a1",
+      "6051210b: dd32f0f8         call\t0x604a113d,[a2,a3],12",
+      "6051210f: ff300c           ",
+      "60512112: 5c04             mov\t(4,sp),a0",
+      "60512114: f8bc30           movhu\t(48,sp),d0",
+      "60512117: f8bd32           movhu\t(50,sp),d1",
+      "6051211a: f8c110           asl\t16,d1",
+      "6051211d: f214             or\td1,d0",
+      "6051211f: 60               mov\td0,(a0)",
+      "60512120: f8bc34           movhu\t(52,sp),d0",
+      "60512123: f8bd36           movhu\t(54,sp),d1",
+      "60512126: 5c04             mov\t(4,sp),a0",
+      "60512128: f8c110           asl\t16,d1",
+      "6051212b: f214             or\td1,d0",
+      "6051212d: f81004           mov\td0,(4,a0)",
+      "60512130: f8bc38           movhu\t(56,sp),d0",
+      "60512133: f8bd3a           movhu\t(58,sp),d1",
+      "60512136: 5c04             mov\t(4,sp),a0",
+      "60512138: f8c110           asl\t16,d1",
+      "6051213b: f2               or\td1,d0"
+    ],
+    "E143_hook_shutter": [
+      "6040b3ab: 00               clr\td0",
+      "6040b3ac: cde81c80         call\t0x6040d094,[d2],8",
+      "6040b3b0: 08               ",
+      "6040b3b1: 5810             mov\t(16,sp),d0",
+      "6040b3b3: fae0ffff         and\t65535,d0",
+      "6040b3b7: fac80001         cmp\t256,d0",
+      "6040b3bb: c80e             beq\t0x6040b3c9",
+      "6040b3bd: 5810             mov\t(16,sp),d0",
+      "6040b3bf: fae0ffff         and\t65535,d0",
+      "6040b3c3: fac80101         cmp\t257,d0",
+      "6040b3c7: c909             bne\t0x6040b3d0",
+      "6040b3c9: 5c0c             mov\t(12,sp),a0",
+      "6040b3cb: cd2d01f0         call\t0x6040b4f8,[d2,d3,a2,a3],36",
+      "6040b3cf: 24               ",
+      "6040b3d0: 5810             mov\t(16,sp),d0",
+      "6040b3d2: fcec0000         btst\t33554432,d0",
+      "6040b3d6: 0002             ",
+      "6040b3d8: c815             beq\t0x6040b3ed",
+      "6040b3da: fae0ffff         and\t65535,d0",
+      "6040b3de: dd0fad03         call\t0x604460ed,[d2],8",
+      "6040b3e2: 008008           ",
+      "6040b3e5: 1c               exthu\td0",
+      "6040b3e6: a000             cmp\t0,d0",
+      "6040b3e8: c905             bne\t0x6040b3ed",
+      "6040b3ea: 00               clr\td0",
+      "6040b3eb: 4210             mov\td0,(16,sp)",
+      "6040b3ed: 5810             mov\t(16,sp),d0",
+      "6040b3ef: fcec0000         btst\t67108864,d0",
+      "6040b3f3: 0004             ",
+      "6040b3f5: c83e             beq\t0x6040b433",
+      "6040b3f7: fcc88000         cmp\t67829888,d0",
+      "6040b3fb: 0b04             ",
+      "6040b3fd: c836             beq\t0x6040b433",
+      "6040b3ff: cd841600         call\t0x6040ca83,[],0",
+      "6040b403: 00               ",
+      "6040b404: 14               extbu\td0",
+      "6040b405: a001             cmp\t1,d0",
+      "6040b407: c92c             bne\t0x6040b433",
+      "6040b409: fca4             mov\t(0x62a5d3c0),d0"
+    ],
+    "E143_hook_ex": [
+      "6044d2d5: 5c08             mov\t(8,sp),a0",
+      "6044d2d7: 8040             mov\t64,d0",
+      "6044d2d9: fad06805         add\t1384,a0",
+      "6044d2dd: 2d015f           mov\t24321,d1",
+      "6044d2e0: cdf50bf0         call\t0x6044ded5,[d2,d3,a2,a3],20",
+      "6044d2e4: 14               ",
+      "6044d2e5: 5c08             mov\t(8,sp),a0",
+      "6044d2e7: 8040             mov\t64,d0",
+      "6044d2e9: fad0120f         add\t3858,a0",
+      "6044d2ed: 2d115f           mov\t24337,d1",
+      "6044d2f0: cde50bf0         call\t0x6044ded5,[d2,d3,a2,a3],20",
+      "6044d2f4: 14               ",
+      "6044d2f5: 5c08             mov\t(8,sp),a0",
+      "6044d2f7: fc607e94         movhu\t(38014,a0),d0",
+      "6044d2fb: 0000             ",
+      "6044d2fd: a000             cmp\t0,d0",
+      "6044d2ff: c028             blt\t0x6044d327",
+      "6044d301: a011             cmp\t17,d0",
+      "6044d303: c124             bgt\t0x6044d327",
+      "6044d305: 54               asl2\td0",
+      "6044d306: fcdcf4a2         mov\t1617076980,a0",
+      "6044d30a: 6260             ",
+      "6044d30c: f380             mov\t(d0,a0),a0",
+      "6044d30e: f0f4             jmp\t(a0)",
+      "6044d310: 2e3a01           mov\t314,d2",
+      "6044d313: ca16             bra\t0x6044d329",
+      "6044d315: 2ec800           mov\t200,d2",
+      "6044d318: ca11             bra\t0x6044d329",
+      "6044d31a: ca08             bra\t0x6044d322",
+      "6044d31c: ca0b             bra\t0x6044d327",
+      "6044d31e: ca09             bra\t0x6044d327",
+      "6044d320: ca07             bra\t0x6044d327",
+      "6044d322: 2ea000           mov\t160,d2",
+      "6044d325: ca04             bra\t0x6044d329",
+      "6044d327: 8a48             mov\t72,d2",
+      "6044d329: fcccf19a         mov\t39665,d0",
+      "6044d32d: 0000             ",
+      "6044d32f: 9000             mov\t0,a0",
+      "6044d331: 04               clr\td1",
+      "6044d332: ddc854           call\t0x600627fa,[d2,d3],12"
+    ],
+    "E143_hook_fv": [
+      "611e95b1: f8bc32           movhu\t(50,sp),d0",
+      "611e95b4: f8c808           asr\t8,d0",
+      "611e95b7: f8e00f           and\t15,d0",
+      "611e95ba: 420c             mov\td0,(12,sp)",
+      "611e95bc: 5c14             mov\t(20,sp),a0",
+      "611e95be: f1dc             mov\ta3,d0",
+      "611e95c0: fad0c801         add\t456,a0",
+      "611e95c4: f168             add\td2,a0",
+      "611e95c6: 1c               exthu\td0",
+      "611e95c7: 40               inc\td0",
+      "611e95c8: f1e3             mov\td0,a3",
+      "611e95ca: dd5498ef         call\t0x610e2e1e,[d2,d3,a2,a3],116",
+      "611e95ce: fff074           ",
+      "611e95d1: 5c14             mov\t(20,sp),a0",
+      "611e95d3: f1dc             mov\ta3,d0",
+      "611e95d5: f050             movbu\td0,(a0)",
+      "611e95d7: dff054           ret\t[d2,d3,a2,a3],84",
+      "611e95da: 96               mov\ta1,a2",
+      "611e95db: fcdf3e90         mov\t1632866366,a3",
+      "611e95df: 5361             ",
+      "611e95e1: 4f04             mov\ta3,(4,sp)",
+      "611e95e3: 2c2702           mov\t551,d0",
+      "611e95e6: 4208             mov\td0,(8,sp)",
+      "611e95e8: dd932d08         call\t0x6126c37b,[a2,a3],8",
+      "611e95ec: 003008           ",
+      "611e95ef: fa22940a         mov\t(2708,a2),a0",
+      "611e95f3: 2230             add\t48,a2",
+      "611e95f5: f80018           mov\t(24,a0),d0",
+      "611e95f8: 62               mov\td0,(a2)",
+      "611e95f9: fca49412         mov\t(0x60371294),d0",
+      "611e95fd: 3760             ",
+      "611e95ff: a001             cmp\t1,d0"
+    ],
+    "E143_hook_s2_bayer": [
+      "6056432c: 14               extbu\td0",
+      "6056432d: f8930c           movhu\td0,(12,sp)",
+      "60564330: 1c               exthu\td0",
+      "60564331: a000             cmp\t0,d0",
+      "60564333: c95b             bne\t0x6056438e",
+      "60564335: 3d               mov\tsp,a1",
+      "60564336: 210c             add\t12,a1",
+      "60564338: 98               mov\ta2,a0",
+      "60564339: 00               clr\td0",
+      "6056433a: dd7fe3f4         call\t0x604b26b9,[d2,d3,a2,a3],36",
+      "6056433e: fff024           ",
+      "60564341: f81324           mov\td0,(36,a3)",
+      "60564344: f8bd0c           movhu\t(12,sp),d1",
+      "60564347: a500             cmp\t0,d1",
+      "60564349: c90d             bne\t0x60564356",
+      "6056434b: 9c               mov\ta3,a0",
+      "6056434c: cdfcf1f0         call\t0x60563548,[d2,d3,a2,a3],80",
+      "60564350: 50               ",
+      "60564351: f8930c           movhu\td0,(12,sp)",
+      "60564354: ca24             bra\t0x60564378",
+      "60564356: fa63d000         movhu\t(208,a3),d0",
+      "6056435a: fac8011f         cmp\t7937,d0",
+      "6056435e: c81a             beq\t0x60564378",
+      "60564360: 8001             mov\t1,d0",
+      "60564362: 4204             mov\td0,(4,sp)",
+      "60564364: 4608             mov\td1,(8,sp)",
+      "60564366: 8002             mov\t2,d0",
+      "60564368: fccd0100         mov\t503840769,d1",
+      "6056436c: 081e             ",
+      "6056436e: 241204           mov\t1042,a0",
+      "60564371: dd6e6c4b         call\t0x61a1afdf,[d2,d3,a2,a3],104",
+      "60564375: 01f068           ",
+      "60564378: f8bc0c           movhu\t(12,sp),d0",
+      "6056437b: a000             cmp\t0,d0",
+      "6056437d: c90b             bne\t0x60564388",
+      "6056437f: 9c               mov\ta3,a0",
+      "60564380: cda7f0b0         call\t0x60563427,[d2,a2,a3],24",
+      "60564384: 18               ",
+      "60564385: f8930c           movhu\td0,(12,sp)",
+      "60564388: 9c               mov\ta3,a0",
+      "60564389: cdc5fe           call\t0x6056424e,[a2,a3],24"
+    ],
+    "E143_a53_pwr_sync": [
+      "6004f39d: db               setlb",
+      "6004f39e: 16               extbu\td2",
+      "6004f39f: 89               mov\td2,d1",
+      "6004f3a0: f8c103           asl\t3,d1",
+      "6004f3a3: f1e4             mov\td1,a0",
+      "6004f3a5: fcd03cea         add\t-1557796292,a0",
+      "6004f3a9: 25a3             ",
+      "6004f3ab: 00               clr\td0",
+      "6004f3ac: f85004           movbu\td0,(4,a0)",
+      "6004f3af: 88               mov\td2,d0",
+      "6004f3b0: 54               asl2\td0",
+      "6004f3b1: f301             mov\t(d0,a1),d0",
+      "6004f3b3: 4c               inc\td3",
+      "6004f3b4: 60               mov\td0,(a0)",
+      "6004f3b5: 8e               mov\td3,d2",
+      "6004f3b6: 17               extbu\td3",
+      "6004f3b7: af08             cmp\t8,d3",
+      "6004f3b9: d0               llt",
+      "6004f3ba: dec008           retf\t[d2,d3],8",
+      "6004f3bd: 92               mov\ta0,a2",
+      "6004f3be: 4614             mov\td1,(20,sp)",
+      "6004f3c0: 420c             mov\td0,(12,sp)",
+      "6004f3c2: fcce0080         mov\t32768,d2",
+      "6004f3c6: 0000             ",
+      "6004f3c8: 81               mov\td0,d1",
+      "6004f3c9: f209             and\td2,d1",
+      "6004f3cb: a9               cmp\td2,d1",
+      "6004f3cc: c905             bne\t0x6004f3d1",
+      "6004f3ce: cca900           jmp\t0x6004f477",
+      "6004f3d1: 8010             mov\t16,d0",
+      "6004f3d3: dd2d4dfd         call\t0x60024100,[],4",
+      "6004f3d7: ff0004           ",
+      "6004f3da: 800c             mov\t12,d0",
+      "6004f3dc: 93               mov\ta0,a3",
+      "6004f3dd: dd234dfd         call\t0x60024100,[],4",
+      "6004f3e1: ff0004           ",
+      "6004f3e4: 8010             mov\t16,d0",
+      "6004f3e6: 8501             mov\t1,d1",
+      "6004f3e8: 9500             mov\t0,a1",
+      "6004f3ea: f1d3             mov\ta0,d3",
+      "6004f3ec: fcdcaa76         mov\t1611167402,a0",
+      "6004f3f0: 0860             ",
+      "6004f3f2: cd94e4f0         call\t0x6004d886,[d2,d3,a2,a3],48",
+      "6004f3f6: 30               ",
+      "6004f3f7: 82               mov\td0,d2",
+      "6004f3f8: 580c             mov\t(12,sp),d0",
+      "6004f3fa: 1a               exth\td2",
+      "6004f3fb: fc817cea         mov\td0,(0xa325ea7c)",
+      "6004f3ff: 25a3             ",
+      "6004f401: 6b               mov\td2,(a3)",
+      "6004f402: 9c               mov\ta3,a0",
+      "6004f403: 50               inc4\ta0",
+      "6004f404: dd3a25fe         call\t0x6003193e,[a2],4",
+      "6004f408: ff2004           ",
+      "6004f40b: fcdcbb76         mov\t1611167419,a0",
+      "6004f40f: 0860             ",
+      "6004f411: cdc6e980         call\t0x6004ddd7,[d2],8",
+      "6004f415: 08               ",
+      "6004f416: 5814             mov\t(20,sp),d0",
+      "6004f418: 85ff             mov\t-1,d1",
+      "6004f41a: f81308           mov\td0,(8,a3)"
+    ],
+    "E143_a53_cpu_rpc": [
+      "60057120: 377b2a           movbu\t(0x2a7b),d3",
+      "60057123: a3               cmp\td0,d3",
+      "60057124: 8520             mov\t32,d1",
+      "60057126: 40               inc\td0",
+      "60057127: f2d0             ext\td0",
+      "60057129: f264             div\td1,d0",
+      "6005712b: f2e0             mov\tmdr,d0",
+      "6005712d: fc82377b         movbu\td0,(0xa32a7b37)",
+      "60057131: 2aa3             ",
+      "60057133: fca9367b         movbu\t(0xa32a7b36),d1",
+      "60057137: 2aa3             ",
+      "60057139: 14               extbu\td0",
+      "6005713a: a4               cmp\td1,d0",
+      "6005713b: c9c6             bne\t0x60057101",
+      "6005713d: df2008           ret\t[a2],8",
+      "60057140: f89224           movbu\td0,(36,sp)",
+      "60057143: f8bb24           movbu\t(36,sp),d3",
+      "60057146: 431c             mov\ta0,(28,sp)",
+      "60057148: 4720             mov\ta1,(32,sp)",
+      "6005714a: af04             cmp\t4,d3",
+      "6005714c: 80ff             mov\t-1,d0",
+      "6005714e: 4218             mov\td0,(24,sp)",
+      "60057150: c022             blt\t0x60057172",
+      "60057152: 8002             mov\t2,d0",
+      "60057154: 4204             mov\td0,(4,sp)",
+      "60057156: 2c2202           mov\t546,d0",
+      "60057159: 4208             mov\td0,(8,sp)",
+      "6005715b: f8bb24           movbu\t(36,sp),d3",
+      "6005715e: fccc0160         mov\t1124098049,d0",
+      "60057162: 0043             ",
+      "60057164: 4e0c             mov\td3,(12,sp)",
+      "60057166: 8501             mov\t1,d1",
+      "60057168: ddcb1101         call\t0x60068333,[d2,d3,a2,a3],112",
+      "6005716c: 00f070           ",
+      "6005716f: cc3f01           jmp\t0x600572ae",
+      "60057172: 325080           mov\t(0x8050),d2",
+      "60057175: ab               cmp\td2,d3",
+      "60057176: c90a             bne\t0x60057180",
+      "60057178: 94               mov\ta1,a0",
+      "60057179: 5d1c             mov\t(28,sp),a1",
+      "6005717b: f0f1             calls\t(a1)",
+      "6005717d: cc2e01           jmp\t0x600572ab",
+      "60057180: dda1a3fd         call\t0x60031521,[a2],12",
+      "60057184: ff200c           ",
+      "60057187: 325080           mov\t(0x8050),d2",
+      "6005718a: af00             cmp\t0,d3",
+      "6005718c: 16               extbu\td2",
+      "6005718d: f1e9             mov\td2,a1",
+      "6005718f: c92b             bne\t0x600571ba",
+      "60057191: fcdfb372         mov\t1610969779,a3",
+      "60057195: 0560             ",
+      "60057197: fcde387b         mov\t-1557497032,a2",
+      "6005719b: 2aa3             ",
+      "6005719d: aa01             cmp\t1,d2",
+      "6005719f: c9               bne\t0x600571a4"
+    ]
+  },
+  "sites": {
+    "WB_SITES": [
+      "0x6044d6f0",
+      "0x6044d70c",
+      "0x6044d901",
+      "0x6044d919",
+      "0x6044d9bd",
+      "0x6044d9d5",
+      "0x6044da55",
+      "0x6044da6f",
+      "0x6045990a",
+      "0x6045991d",
+      "0x6045d494",
+      "0x6045d4a8",
+      "0x60485a80",
+      "0x60485a95"
+    ],
+    "AWB_SITES": [
+      "0x6044d859",
+      "0x6044d870",
+      "0x6044d882",
+      "0x6044dacf",
+      "0x6044daeb",
+      "0x6044db02",
+      "0x618cf939",
+      "0x618cf952",
+      "0x618cf965"
+    ],
+    "SC_SITES": [
+      "0x603d1c3c",
+      "0x603e049d",
+      "0x6044dbf3",
+      "0x60706660"
+    ],
+    "FWVER_VAL_BOXES": [
+      "0x613e1848",
+      "0x613e1858",
+      "0x613e1868",
+      "0x613e1878",
+      "0x613e1888",
+      "0x613e1898",
+      "0x613e18a8"
+    ],
+    "FWVER_LAB_BOXES": [
+      "0x613e1610",
+      "0x613e1618",
+      "0x613e1760",
+      "0x613e1768",
+      "0x613e1620",
+      "0x613e1628",
+      "0x613e1770",
+      "0x613e1778",
+      "0x613e1630",
+      "0x613e1638",
+      "0x613e1780",
+      "0x613e1788",
+      "0x613e1640",
+      "0x613e1648",
+      "0x613e1790",
+      "0x613e1798",
+      "0x613e1650",
+      "0x613e1658",
+      "0x613e17a0",
+      "0x613e17a8",
+      "0x613e1660",
+      "0x613e1668",
+      "0x613e17b0",
+      "0x613e17b8",
+      "0x613e1670",
+      "0x613e1678",
+      "0x613e17c0",
+      "0x613e17c8"
+    ]
+  },
+  "emu_key_events": {
+    "up": [
+      "0x0100000a",
+      "0x0100000b"
+    ],
+    "down": [
+      "0x0100000e",
+      "0x0100000f"
+    ],
+    "left": [
+      "0x01000012",
+      "0x01000013"
+    ],
+    "right": [
+      "0x01000016",
+      "0x01000017"
+    ],
+    "ok": [
+      "0x0100001a",
+      "0x0100001b"
+    ],
+    "menu": [
+      "0x0100001e",
+      "0x0100001f"
+    ],
+    "delete": [
+      "0x01000026",
+      "0x01000027"
+    ],
+    "info": [
+      "0x0100002e",
+      "0x0100002f"
+    ],
+    "s1": [
+      "0x01000002",
+      "0x01000003"
+    ],
+    "sub_dial": [
+      "0x0300006d"
+    ]
+  }
+}

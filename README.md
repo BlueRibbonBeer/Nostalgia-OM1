@@ -1,6 +1,6 @@
 # Nostalgia-OM
 
-**v0.8.0 预发布 · OM SYSTEM OM-3 与 Olympus PEN E-P1**。在 LookLab 选择机型，制作胶卷卡或生成对应固件。
+**v0.8.0 预发布 · OM SYSTEM OM-3、OM SYSTEM OM-1 与 Olympus PEN E-P1**。在 LookLab 选择机型，制作胶卷卡或生成对应固件。
 
 [下载 Releases](https://github.com/SengokuCola/Nostalgia-OM/releases) · [在线打开 LookLab](https://sengokucola.github.io/Nostalgia-OM/looklab/) · [使用指南](docs/USING.md) · [问题反馈](https://github.com/SengokuCola/Nostalgia-OM/issues)
 
@@ -9,15 +9,20 @@
 | 机型 | 底版 | 可用范围 |
 | --- | --- | --- |
 | OM SYSTEM OM-3 · E147 | 原厂 1.1 | Beta · 81 波段物理暗房、日期后背、位移合成与走片窗胶卷盒。 |
+| OM SYSTEM OM-1 · E143 | 原厂 1.9 | Beta · [OM-1 移植说明](docs/OM1.md)：走片窗胶卷盒、实时取景色彩/影调预览、日期后背、81 波段物理暗房（高地址 DDR `pid=10` + DMA 暂存，真机已验证无色带无死机）。 |
 | Olympus PEN E-P1 · E068 | 原厂 1.4 或 BODY 2.6 | Alpha · [Fn 胶卷盒](docs/EP1.md)、简繁中文菜单、左键放大对焦、峰值与斑马纹。支持在[共用 OM3MOD 目录](docs/EP1.md#共用-om3mod-目录)浏览 20 卷，物理卷采用近似转换。 |
 
-两台相机共用 [固件构建入口](firmware/build.py)、[版本号](firmware/VERSION) 和 [双机型模拟器](tools/emulator/dual/README.md)。各自生成对应机型的固件。请勿在 E-P1 上使用 OM-3 安装包。
+三台相机共用 [固件构建入口](firmware/build.py) 与 [版本号](firmware/VERSION)，各自生成对应机型的固件。请勿混刷不同机型安装包。
 
 ---
 
 ## E-P1 安装与选卷
 
 打开 LookLab，选择 **E-P1 → 固件安装**，载入原厂 1.4 或 pen-ep-mods BODY 2.6。也可以下载 `Nostalgia-EP1-v0.8.0-Alpha.zip`，解压后双击 `E-P1.html`。输出为 `DCOLYMP/E0689999.BIN`。读卡与拍摄仍待真机验证，请先阅读[安装说明](docs/EP1.md)。
+
+## OM-1（E143 原厂 1.9）构建与安装
+
+使用同一构建入口指定 `--model E143` 生成 `DCOLYMP/E1439999.BIN` 与 `OM3MOD/`，详见 [OM-1 使用与架构说明](docs/OM1.md)。
 
 ## OM-3 实拍直出成片
 
